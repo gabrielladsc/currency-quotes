@@ -6,6 +6,14 @@ namespace CurrencyQuotes.Application;
 
 public static class DependencyInjection
 {
+    public static IServiceCollection AddQuoteQueries(this IServiceCollection services)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<GetLatestQuotesUseCase>();
+
+        return services;
+    }
+
     public static IServiceCollection AddQuoteCollection(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);

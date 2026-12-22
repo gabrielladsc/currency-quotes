@@ -1,5 +1,7 @@
 using CurrencyQuotes.Api.ErrorHandling;
 using CurrencyQuotes.Api.HealthChecks;
+using CurrencyQuotes.Api.Quotes;
+using CurrencyQuotes.Application;
 using CurrencyQuotes.Infrastructure;
 using Scalar.AspNetCore;
 
@@ -10,7 +12,8 @@ builder.Services.AddOpenApi();
 builder.Services
     .AddPostgres(builder.Configuration)
     .AddMongo(builder.Configuration)
-    .AddRedis(builder.Configuration);
+    .AddRedis(builder.Configuration)
+    .AddQuoteQueries();
 
 var app = builder.Build();
 
@@ -21,5 +24,6 @@ app.UseStatusCodePages();
 app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapHealthEndpoints();
+app.MapQuoteEndpoints();
 
 await app.RunAsync();
