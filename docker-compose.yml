@@ -51,6 +51,21 @@ services:
       interval: 10s
       retries: 6
 
+  worker:
+    build:
+      context: ./backend
+      target: worker
+    # A fixed name makes Compose refuse a second instance: exactly one worker must run.
+    container_name: currency-quotes-worker
+    environment:
+      ConnectionStrings__Redis: redis:6379
+      AwesomeApi__ApiKey: ${AWESOMEAPI_KEY:-}
+      QuoteCollection__IntervalSeconds: ${QUOTE_COLLECTION_INTERVAL_SECONDS:-60}
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   postgres-data:
   mongo-data:
