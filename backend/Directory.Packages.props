@@ -13,8 +13,8 @@
     <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.16" />
     <PackageVersion Include="MongoDB.Driver" Version="3.14.2" />
     <PackageVersion Include="Npgsql" Version="10.0.4" />
-    <PackageVersion Include="Scalar.AspNetCore" Version="3.6.0" />
     <PackageVersion Include="StackExchange.Redis" Version="3.6.0" />
+    <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">

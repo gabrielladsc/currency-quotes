@@ -6,7 +6,7 @@ public sealed class ApiDocumentationTests
 {
     [Theory]
     [InlineData("/openapi/v1.json")]
-    [InlineData("/scalar/")]
+    [InlineData("/swagger/index.html")]
     public async Task Get_WhenDocumentationIsRequested_Succeeds(string path)
     {
         using var factory = ApiFactory.WithoutDatabases();

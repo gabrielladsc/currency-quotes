@@ -5,7 +5,6 @@ using CurrencyQuotes.Api.Migration;
 using CurrencyQuotes.Api.Quotes;
 using CurrencyQuotes.Application;
 using CurrencyQuotes.Infrastructure;
-using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,7 +29,7 @@ app.UseStatusCodePages();
 
 // The documentation is public on purpose: it is one of the deliverables of the project.
 app.MapOpenApi();
-app.MapScalarApiReference();
+app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Currency Quotes API v1"));
 app.MapHealthEndpoints();
 app.MapQuoteEndpoints();
 app.MapHistoryEndpoints();
