@@ -1,0 +1,35 @@
+.app-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 16px;
+  background: var(--bar);
+  color: var(--on-bar);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+}
+
+.brand {
+  margin-right: auto;
+  font-size: 20px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+main {
+  display: block;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+@media (max-width: 599px) {
+  .brand {
+    font-size: 17px;
+  }
+
+  main {
+    padding: 0 0 16px;
+  }
+}

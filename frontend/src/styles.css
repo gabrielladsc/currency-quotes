@@ -1,1 +1,118 @@
-/* You can add global styles to this file, and also import other style files */
+@import '@fontsource/roboto/400.css';
+@import '@fontsource/roboto/500.css';
+@import '@fontsource/roboto/700.css';
+
+:root {
+  --bg: #f2f2f2;
+  --surface: #ffffff;
+  --text: #212121;
+  --muted: #666666;
+  --divider: #e0e0e0;
+  --bar: #1d3461;
+  --on-bar: #ffffff;
+  --primary: #1d4e9e;
+  --hover: #f5f7fa;
+  --rise: #137333;
+  --fall: #c5221f;
+  --flash-rise: #ceead6;
+  --flash-fall: #fad2cf;
+  --warning: #7a4f01;
+  --warning-bg: #fff4ce;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --surface: #1e1e1e;
+    --text: #e6e6e6;
+    --muted: #a0a0a0;
+    --divider: #333333;
+    --bar: #1e1e1e;
+    --primary: #8ab4f8;
+    --hover: #262626;
+    --rise: #81c995;
+    --fall: #f28b82;
+    --flash-rise: #1d3b26;
+    --flash-fall: #4a2220;
+    --warning: #fdd663;
+    --warning-bg: #3a2f0b;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font:
+    14px/1.45 Roboto,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+}
+
+a,
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.sheet {
+  background: var(--surface);
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.empty {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.text-button {
+  padding: 8px;
+  border-radius: 4px;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+@media (max-width: 599px) {
+  .inset {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .sheet {
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
