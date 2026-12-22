@@ -1,5 +1,6 @@
 using CurrencyQuotes.Api.ErrorHandling;
 using CurrencyQuotes.Api.HealthChecks;
+using CurrencyQuotes.Api.History;
 using CurrencyQuotes.Api.Migration;
 using CurrencyQuotes.Api.Quotes;
 using CurrencyQuotes.Application;
@@ -32,5 +33,6 @@ app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapHealthEndpoints();
 app.MapQuoteEndpoints();
+app.MapHistoryEndpoints();
 
 await app.RunAsync();
