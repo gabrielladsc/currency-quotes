@@ -100,6 +100,20 @@ input {
   text-transform: uppercase;
 }
 
+.quote-grid {
+  display: grid;
+  grid-template-columns: minmax(170px, 2fr) repeat(5, minmax(84px, 1fr)) 64px;
+  align-items: center;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 759px) {
+  .quote-grid {
+    grid-template-columns: 1fr auto;
+  }
+}
+
 @media (max-width: 599px) {
   .inset {
     margin-left: 16px;

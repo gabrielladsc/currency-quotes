@@ -1,0 +1,19 @@
+<span class="identity" role="cell">
+  <app-currency-flag [currencyCode]="quote().currencyCode" />
+  <span>
+    <span class="name">{{ quote().name }}</span>
+    <span class="code"
+      >{{ quote().currencyCode }}<span class="narrow-time"> · {{ time() }}</span></span
+    >
+  </span>
+</span>
+<span class="wide bid" role="cell" [appFlashOnChange]="quote().bid">{{ prices().bid }}</span>
+<span class="wide" role="cell">{{ prices().ask }}</span>
+<app-change-indicator class="wide" role="cell" [percentage]="quote().changePercentage" />
+<span class="wide" role="cell">{{ prices().low }}</span>
+<span class="wide" role="cell">{{ prices().high }}</span>
+<span class="wide" role="cell">{{ time() }}</span>
+<span class="narrow" role="cell">
+  <span class="bid" [appFlashOnChange]="quote().bid">{{ prices().bid }}</span>
+  <app-change-indicator [percentage]="quote().changePercentage" />
+</span>

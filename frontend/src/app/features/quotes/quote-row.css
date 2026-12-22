@@ -1,0 +1,67 @@
+:host {
+  min-height: 56px;
+  border-bottom: 1px solid var(--divider);
+}
+
+:host(:last-of-type) {
+  border-bottom: 0;
+}
+
+:host(:hover) {
+  background: var(--hover);
+}
+
+:host > * {
+  padding: 0 8px;
+  text-align: right;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.name {
+  display: block;
+  font-weight: 500;
+}
+
+.code {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.bid {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.narrow,
+.narrow-time {
+  display: none;
+}
+
+.narrow > * {
+  display: block;
+}
+
+@media (max-width: 759px) {
+  :host {
+    min-height: 64px;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .narrow {
+    display: block;
+  }
+
+  .narrow-time {
+    display: inline;
+  }
+}
