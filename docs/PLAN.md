@@ -302,14 +302,14 @@ Phases 2 to 6 do not depend on this approval. Phases 7 and 8 do.
 
 **Goal:** a running, documented and tested empty API in Docker.
 
-**Tasks:** Git repository and ignore rules; solution with five projects and two test projects; central package versions; `ProblemDetails`, health checks, OpenAPI and Scalar; Compose files and API image; CI. Until Phase 7 the development override also publishes the API on `127.0.0.1:5080`.
+**Tasks:** Git repository and ignore rules; solution with five projects and two test projects; central package versions; `ProblemDetails`, health checks, OpenAPI and Swagger UI; Compose files and API image; CI. Until Phase 7 the development override also publishes the API on `127.0.0.1:5080`.
 
 **Commits:**
 1. `chore: add git ignore, attributes and editor configuration`
 2. `docs: add project guidelines and technical plan`
 3. `build: create solution with clean architecture projects`
 4. `feat(api): add problem details and health endpoints`
-5. `docs(api): expose OpenAPI document and Scalar reference`
+5. `docs(api): expose OpenAPI document and Swagger UI`
 6. `build(docker): add API image and database services`
 7. `ci: build and test backend`
 
