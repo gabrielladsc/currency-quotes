@@ -1,0 +1,92 @@
+@if (history().status === 'notFound') {
+  <div class="sheet empty">
+    Página não encontrada.
+    <a class="text-button" routerLink="/">Voltar para cotações</a>
+  </div>
+} @else {
+  <a class="text-button back" routerLink="/">← Voltar para cotações</a>
+  <div class="sheet">
+    <div class="detail">
+      <div class="title">
+        <app-currency-flag [currencyCode]="currencyCode()" />
+        <h1>
+          {{ quote()?.name ?? currencyCode() }}
+          <span class="pair">{{ currencyCode() }}/BRL</span>
+        </h1>
+      </div>
+      @if (quote(); as quote) {
+        <div class="quote-line">
+          <span class="price" [appFlashOnChange]="quote.bid">{{ formatAmount()(quote.bid) }}</span>
+          <span><app-change-indicator [percentage]="quote.changePercentage" /> hoje</span>
+        </div>
+        <p class="time">{{ quoteTime() }}</p>
+      }
+    </div>
+
+    <div class="periods" role="group" aria-label="Período">
+      @for (option of periods; track option.key) {
+        <button
+          type="button"
+          [attr.aria-pressed]="period() === option.key"
+          (click)="period.set(option.key)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+
+    @if (chart(); as chart) {
+      <app-line-chart
+        class="chart"
+        [labels]="chart.labels"
+        [amounts]="chart.amounts"
+        [formatAmount]="formatAmount()"
+        [description]="'Gráfico do histórico de ' + (quote()?.name ?? currencyCode())"
+      />
+    } @else if (history().status === 'loading') {
+      <div class="chart skeleton" aria-label="Carregando"></div>
+    } @else if (history().status === 'error') {
+      <div class="empty">
+        Não foi possível carregar o histórico.
+        <button type="button" class="text-button" (click)="retry()">Tentar novamente</button>
+      </div>
+    } @else {
+      <p class="empty">Ainda não há histórico para este período.</p>
+    }
+
+    <dl class="figures">
+      @if (quote(); as quote) {
+        <div>
+          <dt>Compra</dt>
+          <dd>{{ formatAmount()(quote.bid) }}</dd>
+        </div>
+        <div>
+          <dt>Venda</dt>
+          <dd>{{ formatAmount()(quote.ask) }}</dd>
+        </div>
+        <div>
+          <dt>Máxima do dia</dt>
+          <dd>{{ formatAmount()(quote.high) }}</dd>
+        </div>
+        <div>
+          <dt>Mínima do dia</dt>
+          <dd>{{ formatAmount()(quote.low) }}</dd>
+        </div>
+      }
+      @if (chart(); as chart) {
+        <div>
+          <dt>Maior no período</dt>
+          <dd>{{ formatAmount()(chart.summary.highest) }}</dd>
+        </div>
+        <div>
+          <dt>Menor no período</dt>
+          <dd>{{ formatAmount()(chart.summary.lowest) }}</dd>
+        </div>
+        <div>
+          <dt>Variação no período</dt>
+          <dd><app-change-indicator [percentage]="chart.summary.changePercentage" /></dd>
+        </div>
+      }
+    </dl>
+  </div>
+}

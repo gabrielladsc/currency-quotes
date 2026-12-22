@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { QuoteFeed } from '../../core/quotes/quote-feed';
 import { QuoteStore } from '../../core/quotes/quote-store';
 import { Quote } from '../../shared/models/quote';
@@ -31,7 +32,7 @@ describe('QuotesPage', () => {
   beforeEach(async () => {
     isUnavailable.set(false);
     TestBed.configureTestingModule({
-      providers: [{ provide: QuoteFeed, useValue: { isUnavailable } }],
+      providers: [provideRouter([]), { provide: QuoteFeed, useValue: { isUnavailable } }],
     });
     fixture = TestBed.createComponent(QuotesPage);
     await fixture.whenStable();

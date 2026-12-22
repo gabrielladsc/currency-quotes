@@ -65,3 +65,13 @@
     display: inline;
   }
 }
+
+:host {
+  position: relative;
+}
+
+.open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}

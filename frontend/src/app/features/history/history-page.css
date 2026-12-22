@@ -1,0 +1,111 @@
+.back {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.detail {
+  padding: 16px 16px 0;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+h1 {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.pair,
+.time {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.quote-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.price {
+  font-size: 36px;
+}
+
+.periods {
+  display: flex;
+  gap: 4px;
+  padding: 12px 8px 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.periods button {
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.periods button[aria-pressed='true'] {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+}
+
+.chart {
+  height: 300px;
+  margin: 16px;
+}
+
+.skeleton {
+  background: var(--divider);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 32px;
+  padding: 0 16px 8px;
+  border-top: 1px solid var(--divider);
+}
+
+.figures div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--divider);
+  font-variant-numeric: tabular-nums;
+}
+
+.figures dt {
+  color: var(--muted);
+}
+
+@media (max-width: 599px) {
+  .figures {
+    grid-template-columns: 1fr;
+  }
+
+  .price {
+    font-size: 32px;
+  }
+}

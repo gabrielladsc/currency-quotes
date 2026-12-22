@@ -1,3 +1,8 @@
+<a
+  class="open"
+  [routerLink]="['/moedas', quote().currencyCode]"
+  [attr.aria-label]="'Ver histórico de ' + quote().name"
+></a>
 <span class="identity" role="cell">
   <app-currency-flag [currencyCode]="quote().currencyCode" />
   <span>

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ChangeIndicator } from '../../shared/components/change-indicator';
 import { CurrencyFlag } from '../../shared/components/currency-flag';
 import { FlashOnChange } from '../../shared/directives/flash-on-change';
@@ -8,7 +9,7 @@ import { Quote } from '../../shared/models/quote';
 
 @Component({
   selector: 'app-quote-row',
-  imports: [ChangeIndicator, CurrencyFlag, FlashOnChange],
+  imports: [ChangeIndicator, CurrencyFlag, FlashOnChange, RouterLink],
   templateUrl: './quote-row.html',
   styleUrl: './quote-row.css',
   host: { role: 'row', class: 'quote-grid' },
