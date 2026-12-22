@@ -73,7 +73,7 @@ Evaluated on: functional and non-functional requirements, code quality, project 
 ## 3. Business rules
 
 1. Only the worker calls AwesomeAPI. No user request may ever trigger an external call, not even on a cache miss.
-2. Each cycle fetches all currencies in one request. The default interval is 60 s, because responses without an API key are cached for 1 minute. The minimum is 30 s, for use with a key.
+2. Each cycle fetches all currencies in one request. The default interval is 60 s, because responses without an API key are cached by the provider (at least 1 minute, observed up to 5 or more). The UI shows the time of each quote. The minimum is 30 s, for use with a key.
 3. The application must run fully without an API key.
 4. Exactly one worker runs. Its writes are idempotent, so an accidental second one cannot corrupt history.
 5. If AwesomeAPI fails, keep serving the last known quotes with their time, marked as stale after 3 minutes without a successful fetch.

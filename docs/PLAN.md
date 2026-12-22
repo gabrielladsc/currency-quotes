@@ -39,7 +39,7 @@ Collection cycle: fetch all currencies, write history to MongoDB, replace the sn
 | .NET 10, Angular 21 | LTS runtime, and the versions already installed |
 | Separate `Worker` process, same solution | The API can scale without multiplying collectors. It is a second entry point over the same layers, not a microservice |
 | One worker, enforced by `container_name` in Compose | Compose refuses to scale a service with a fixed container name. No distributed lock is needed, since writes are idempotent |
-| 60 s default interval, 30 s minimum | Without a key, responses are cached for 1 minute, so faster polling returns the same content. At 30 s a key uses about 86,400 of its 100,000 monthly requests |
+| 60 s default interval, 30 s minimum | Without a key, responses are cached, so faster polling returns the same content. Observed on 2026-12-22: the cache allows 5 minutes and may first serve an older copy while revalidating, despite the documented 1 minute. At 30 s a key uses about 86,400 of its 100,000 monthly requests |
 | Regular MongoDB collections with unique keys | Time series collections reject unique indexes (confirmed on `mongo:8`). At most about 17,000 points a day do not need them |
 | Redis pub/sub relay instead of the SignalR backplane | There is one broadcast type and one publisher. The worker stays free of SignalR, and each API instance only sends to its own clients. The backplane becomes worthwhile if instances ever need to message each other's users or groups |
 | Full snapshot in every message | About 2 to 3 KB for 12 currencies. A lost message is repaired by the next one |
@@ -228,15 +228,15 @@ Interface text in Brazilian Portuguese. Numbers and dates in `pt-BR`. Layouts fo
 
 **S1. Painel de cotações (`/`)**
 - Top app bar: title, connection indicator, "Entrar" or the user's name with "Sair". Page heading "Cotações em reais".
-- "Última atualização às 13:10:36".
+- "Última consulta às 13:10:36": when the worker last reached the provider (`fetchedAt`).
 - Tabs "Todas" / "Favoritas" and search field "Buscar moeda".
-- 12 currencies in a data table: star button, flag, name and code, "Compra", "Venda", "Variação", "Mínima", "Máxima".
-- Below 760 px the table becomes a two-line list: star, flag, name and code, purchase price and change. The other figures are on S2.
+- 12 currencies in a data table: star button, flag, name and code, "Compra", "Venda", "Variação", "Mínima", "Máxima", "Horário".
+- Below 760 px the table becomes a two-line list: star, flag, name, code and quote time, purchase price and change. The other figures are on S2.
 - The price briefly highlights when it changes. Favorites come first for signed-in users.
 - Selecting a row opens S2.
 
 **S2. Histórico (`/moedas/:code`)**
-- Current price updating live, and the star button.
+- Current price updating live with its quote time ("Cotação das 13:02"), and the star button.
 - Periods: "24 horas", "7 dias", "30 dias" (selected), "90 dias".
 - Area chart colored by rise or fall in the period, with a dashed line at its first price and a tooltip (date and price).
 - Figures below the chart: "Compra", "Venda", "Máxima do dia", "Mínima do dia", highest, lowest and change in the period.
@@ -254,7 +254,7 @@ Interface text in Brazilian Portuguese. Numbers and dates in `pt-BR`. Layouts fo
 | Live | "Ao vivo" |
 | Reconnecting | "Reconectando…", prices stay visible |
 | Polling fallback | "Atualização a cada minuto" |
-| Stale | "Cotações desatualizadas. Última atualização às 13:10." |
+| Stale | "Cotações desatualizadas. Última consulta às 13:10." |
 | Quotes unavailable | "As cotações ainda não estão disponíveis. Tentando novamente…" |
 | No history yet | "Ainda não há histórico para este período." |
 | History error | "Não foi possível carregar o histórico." and "Tentar novamente" |
@@ -270,6 +270,7 @@ Interface text in Brazilian Portuguese. Numbers and dates in `pt-BR`. Layouts fo
 
 ### Display rules
 
+- Every quote shows its own time (`quotedAt`), which may be much older than the last request. Show `HH:mm`, or `dd/MM HH:mm` when it is not from today.
 - Fiat at 1 BRL or more: 4 decimals. Below 1 BRL: enough decimals for 4 significant digits (ARS `R$ 0,003476`). BTC and ETH: 2 decimals.
 - Rise and fall never rely on color alone: always sign and arrow.
 - Text contrast at WCAG AA, visible keyboard focus, `aria-label` on the star, reduced motion respected. Live prices are not announced on every update.
