@@ -118,6 +118,7 @@ services:
     volumes:
       - ./load-tests:/load-tests:ro
     environment:
+      BASE_URL: ${LOAD_TEST_BASE_URL:-http://web:8080}
       CLIENTS: ${LOAD_TEST_CLIENTS:-3000}
       HOLD_SECONDS: ${LOAD_TEST_HOLD_SECONDS:-180}
     ulimits:

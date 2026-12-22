@@ -8,5 +8,5 @@ public sealed class QuoteCollectionOptions
 
     /// <summary>Below 30 seconds the monthly request quota of an API key would be exceeded.</summary>
     [Range(30, 3600)]
-    public int IntervalSeconds { get; init; } = 60;
+    public int IntervalSeconds { get; init; }
 }

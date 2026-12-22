@@ -6,7 +6,7 @@ import http from 'k6/http';
 import { Counter, Rate } from 'k6/metrics';
 import { WebSocket } from 'k6/websockets';
 
-const BASE_URL = __ENV.BASE_URL || 'http://web:8080';
+const BASE_URL = __ENV.BASE_URL;
 const CLIENTS = Number(__ENV.CLIENTS || 3000);
 const RAMP_SECONDS = Number(__ENV.RAMP_SECONDS || 60);
 // Time with every client connected.
