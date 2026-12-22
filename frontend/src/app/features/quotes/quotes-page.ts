@@ -26,8 +26,4 @@ export class QuotesPage {
     const snapshot = this.store.snapshot();
     return snapshot ? formatPreciseTime(snapshot.fetchedAt) : '';
   });
-
-  constructor() {
-    this.feed.start();
-  }
 }

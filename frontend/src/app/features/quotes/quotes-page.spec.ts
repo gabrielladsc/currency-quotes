@@ -31,7 +31,7 @@ describe('QuotesPage', () => {
   beforeEach(async () => {
     isUnavailable.set(false);
     TestBed.configureTestingModule({
-      providers: [{ provide: QuoteFeed, useValue: { isUnavailable, start: () => undefined } }],
+      providers: [{ provide: QuoteFeed, useValue: { isUnavailable } }],
     });
     fixture = TestBed.createComponent(QuotesPage);
     await fixture.whenStable();

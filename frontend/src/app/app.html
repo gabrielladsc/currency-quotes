@@ -1,5 +1,13 @@
 <header class="app-bar">
   <a class="brand" routerLink="/">Cotação de Moedas</a>
+  <span
+    class="connection"
+    role="status"
+    [class.warning]="connection().isWarning"
+    [title]="connection().label"
+  >
+    <span class="connection-text">{{ connection().label }}</span>
+  </span>
 </header>
 <main>
   <router-outlet />
