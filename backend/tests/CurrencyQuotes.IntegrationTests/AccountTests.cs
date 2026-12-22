@@ -28,6 +28,28 @@ public sealed class AccountTests(DatabaseContainers databases) : IClassFixture<D
         Assert.Equal("email_already_registered", await ReadCodeAsync(conflict));
     }
 
+    [Fact]
+    public async Task Login_AnswersTheSameForUnknownEmailAndWrongPassword()
+    {
+        using var factory = await CreateApiAsync();
+        var client = factory.CreateClient();
+        await client.PostAsJsonAsync(
+            "/api/auth/register", new { name = "Bia", email = "bia@example.com", password = Password }, CancellationToken);
+
+        var signedIn = await client.PostAsJsonAsync(
+            "/api/auth/login", new { email = "BIA@example.com", password = Password }, CancellationToken);
+        var wrongPassword = await client.PostAsJsonAsync(
+            "/api/auth/login", new { email = "bia@example.com", password = "another-password" }, CancellationToken);
+        var unknownEmail = await client.PostAsJsonAsync(
+            "/api/auth/login", new { email = "nobody@example.com", password = Password }, CancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, wrongPassword.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, unknownEmail.StatusCode);
+        Assert.Equal("invalid_credentials", await ReadCodeAsync(wrongPassword));
+        Assert.Equal("invalid_credentials", await ReadCodeAsync(unknownEmail));
+    }
+
     private async Task<ApiFactory> CreateApiAsync()
     {
         var factory = new ApiFactory(

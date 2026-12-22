@@ -11,6 +11,7 @@ public static class ProblemDetailsExtensions
 
     private static string GetDefaultCode(int? statusCode) => statusCode switch
     {
+        StatusCodes.Status401Unauthorized => "unauthorized",
         StatusCodes.Status404NotFound => "not_found",
         >= StatusCodes.Status500InternalServerError => "unexpected_error",
         _ => "request_failed",

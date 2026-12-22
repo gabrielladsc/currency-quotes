@@ -21,6 +21,7 @@ public static class DependencyInjection
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<RegisterUserUseCase>();
+        services.AddScoped<SignInUseCase>();
 
         return services;
     }
