@@ -14,6 +14,7 @@ x-api-environment: &api-environment
 services:
   postgres:
     image: postgres:17
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-currency_quotes_dev}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_only_password}
@@ -27,6 +28,7 @@ services:
 
   mongo:
     image: mongo:8
+    restart: unless-stopped
     volumes:
       - mongo-data:/data/db
     healthcheck:
@@ -36,6 +38,7 @@ services:
 
   redis:
     image: redis:8
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -65,6 +68,7 @@ services:
     build:
       context: ./backend
       target: api
+    restart: unless-stopped
     environment: *api-environment
     depends_on:
       migrator:
@@ -100,6 +104,7 @@ services:
   web:
     build:
       context: ./frontend
+    restart: unless-stopped
     ports:
       - "${WEB_PORT:-8080}:8080"
     depends_on:
