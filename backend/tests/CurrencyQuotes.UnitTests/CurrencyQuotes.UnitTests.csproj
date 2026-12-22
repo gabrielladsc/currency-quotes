@@ -30,4 +30,8 @@
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CurrencyQuotes.Worker\CurrencyQuotes.Worker.csproj" />
+  </ItemGroup>
+
 </Project>

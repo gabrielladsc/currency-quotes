@@ -1,4 +1,20 @@
+using CurrencyQuotes.Application;
+using CurrencyQuotes.Infrastructure;
+using CurrencyQuotes.Infrastructure.AwesomeApi;
+using CurrencyQuotes.Worker.Collection;
+
 var builder = Host.CreateApplicationBuilder(args);
+
+builder.Services
+    .AddRedis(builder.Configuration)
+    .AddAwesomeApiQuoteProvider(builder.Configuration)
+    .AddQuoteCollection();
+
+builder.Services.AddOptions<QuoteCollectionOptions>()
+    .Bind(builder.Configuration.GetSection(QuoteCollectionOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddHostedService<QuoteCollectionWorker>();
 
 var host = builder.Build();
 await host.RunAsync();
