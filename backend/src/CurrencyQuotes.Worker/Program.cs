@@ -6,6 +6,7 @@ using CurrencyQuotes.Worker.Collection;
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services
+    .AddMongo(builder.Configuration)
     .AddRedis(builder.Configuration)
     .AddAwesomeApiQuoteProvider(builder.Configuration)
     .AddQuoteCollection();

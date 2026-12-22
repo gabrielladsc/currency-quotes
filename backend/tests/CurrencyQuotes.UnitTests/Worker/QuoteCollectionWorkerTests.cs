@@ -1,4 +1,5 @@
 using CurrencyQuotes.Application;
+using CurrencyQuotes.Application.History;
 using CurrencyQuotes.Application.Quotes;
 using CurrencyQuotes.Worker.Collection;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +27,7 @@ public sealed class QuoteCollectionWorkerTests
             .AddSingleton<TimeProvider>(timeProvider)
             .AddSingleton(quoteProvider)
             .AddSingleton(Substitute.For<IQuoteCache>())
+            .AddSingleton(Substitute.For<IQuoteHistoryRepository>())
             .AddQuoteCollection()
             .BuildServiceProvider();
         using var worker = new QuoteCollectionWorker(
