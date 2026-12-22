@@ -6,6 +6,9 @@ x-api-environment: &api-environment
   ConnectionStrings__Mongo: mongodb://mongo:27017
   ConnectionStrings__Redis: redis:6379
   Jwt__SigningKey: ${JWT_SIGNING_KEY:-development-only-signing-key-not-for-production}
+  Jwt__Issuer: ${JWT_ISSUER:-currency-quotes}
+  Jwt__Audience: ${JWT_AUDIENCE:-currency-quotes-web}
+  Jwt__LifetimeMinutes: ${JWT_LIFETIME_MINUTES:-60}
 
 services:
   postgres:

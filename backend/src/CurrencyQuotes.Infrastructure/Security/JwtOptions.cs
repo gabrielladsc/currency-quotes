@@ -13,13 +13,13 @@ public sealed class JwtOptions
     public string SigningKey { get; init; } = string.Empty;
 
     [Required]
-    public string Issuer { get; init; } = "currency-quotes";
+    public string Issuer { get; init; } = string.Empty;
 
     [Required]
-    public string Audience { get; init; } = "currency-quotes-web";
+    public string Audience { get; init; } = string.Empty;
 
     [Range(1, 1440)]
-    public int LifetimeMinutes { get; init; } = 60;
+    public int LifetimeMinutes { get; init; }
 
     public SymmetricSecurityKey CreateSecurityKey() => new(Encoding.UTF8.GetBytes(SigningKey));
 }
