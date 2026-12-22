@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="**\Samples\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Infrastructure\**\Samples\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
