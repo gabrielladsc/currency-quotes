@@ -3,7 +3,7 @@
 import { check } from 'k6';
 import exec from 'k6/execution';
 import http from 'k6/http';
-import { Rate } from 'k6/metrics';
+import { Counter, Rate } from 'k6/metrics';
 import { WebSocket } from 'k6/websockets';
 
 const BASE_URL = __ENV.BASE_URL || 'http://web:8080';
@@ -24,6 +24,7 @@ const PING_INTERVAL_MS = 10000;
 const connectedClients = new Rate('clients_connected');
 const updatedClients = new Rate('clients_updated');
 const heldClients = new Rate('clients_held_to_the_end');
+const reportedClients = new Counter('clients_reported');
 
 export const options = {
   scenarios: {
@@ -47,6 +48,8 @@ export const options = {
     clients_connected: ['rate>=0.99'],
     clients_updated: ['rate>=0.99'],
     clients_held_to_the_end: ['rate>=0.99'],
+    // The rates above mean nothing if some clients never report.
+    clients_reported: [`count>=${CLIENTS}`],
     http_req_failed: ['rate<0.01'],
     'http_req_duration{scenario:requests}': ['p(95)<500'],
   },
@@ -61,7 +64,12 @@ function connectClient(millisecondsUntilEnd) {
 
   socket.onopen = () => {
     socket.send(JSON.stringify({ protocol: 'json', version: 1 }) + FRAME_END);
-    pingTimer = setInterval(() => socket.send(PING), PING_INTERVAL_MS);
+    pingTimer = setInterval(() => {
+      // The server may be closing the socket already.
+      if (socket.readyState === 1) {
+        socket.send(PING);
+      }
+    }, PING_INTERVAL_MS);
   };
   socket.onmessage = (event) => {
     for (const frame of event.data.split(FRAME_END).filter(Boolean)) {
@@ -75,6 +83,7 @@ function connectClient(millisecondsUntilEnd) {
 
   const endTimer = setTimeout(() => {
     isClosing = true;
+    clearInterval(pingTimer);
     socket.close();
   }, millisecondsUntilEnd);
 
@@ -84,6 +93,7 @@ function connectClient(millisecondsUntilEnd) {
     connectedClients.add(isConnected);
     updatedClients.add(isUpdated);
     heldClients.add(isConnected && isClosing);
+    reportedClients.add(1);
   };
 }
 
