@@ -19,6 +19,7 @@
     "@angular/router": "^21.2.0",
     "@fontsource/roboto": "^5.3.1",
     "@microsoft/signalr": "^11.0.0",
+    "chart.js": "^4.6.3",
     "cryptocurrency-icons": "^0.18.1",
     "flag-icons": "^7.9.0",
     "rxjs": "~7.8.0",
