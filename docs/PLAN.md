@@ -85,7 +85,7 @@ All 12 pairs against BRL were confirmed on the live API on 2026-12-22. Fiat quot
 | `daily_quotes` | `currencyCode`, `date` (`YYYY-MM-DD`), `bid`, `high`, `low`, `quotedAt` | Unique (`currencyCode`, `date`) |
 
 - Each cycle inserts an intraday point only if (`currencyCode`, `quotedAt`) is new, and upserts the daily point of that quote's date. An older `quotedAt` never overwrites a newer daily point.
-- Backfill at every worker start: `/json/daily/{pair}/90` and `/json/{pair}/100` per currency, sequentially, 24 requests in total. Upserts make it repeatable and close daily gaps left by downtime. One currency failing does not stop the others or the collection loop.
+- Backfill at every worker start: `/json/daily/{pair}/90` and `/json/{pair}/100` per currency, sequentially, 24 requests in total. Without a key the provider rejects bursts with 429, so the worker pauses between currencies and retries the failed ones later (`HistoryBackfill` options). Upserts make it repeatable and close daily gaps left by downtime. One currency failing does not stop the others or the collection loop.
 - 100 intraday points cover roughly 80 minutes, so the 24-hour chart starts short and fills up as the worker runs.
 
 **Redis**
