@@ -1,0 +1,21 @@
+# Local tracking notes and prototypes
+docs-local/
+
+# Secrets and local settings
+.env
+.claude/settings.local.json
+.claude/launch.json
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+.idea/
+
+# Frontend
+node_modules/
+dist/
+.angular/
+coverage/
