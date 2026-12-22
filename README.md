@@ -27,6 +27,8 @@ Conta de demonstração: `avaliador@teste.com`, senha `Teste@123`.
 
 Na primeira subida, o worker carrega o histórico aos poucos, porque a AwesomeAPI recusa rajadas de chamadas sem chave. Os gráficos se completam em alguns minutos.
 
+Sem chave, a AwesomeAPI também pode recusar as chamadas por um tempo (HTTP 429), principalmente depois de várias subidas seguidas. A tela avisa que as cotações estão indisponíveis e se atualiza sozinha quando o provedor volta a responder. Nos testes, isso já levou cerca de 13 minutos. Com uma [chave](#chave-da-awesomeapi), o limite não apareceu.
+
 Para parar: `docker compose down`. Para apagar também os dados: `docker compose down -v`.
 
 ## Requisitos do teste
