@@ -1,7 +1,9 @@
+using CurrencyQuotes.Application.History;
 using CurrencyQuotes.Application.Quotes;
 using CurrencyQuotes.Infrastructure.Caching;
 using CurrencyQuotes.Infrastructure.Configuration;
 using CurrencyQuotes.Infrastructure.HealthChecks;
+using CurrencyQuotes.Infrastructure.History;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -27,6 +29,8 @@ public static class DependencyInjection
     {
         services.RequireConnectionString(configuration, nameof(DatabaseOptions.Mongo), options => options.Mongo);
         services.AddSingleton<IMongoClient>(provider => new MongoClient(GetDatabaseOptions(provider).Mongo));
+        services.AddSingleton<HistoryCollections>();
+        services.AddSingleton<IQuoteHistoryRepository, MongoQuoteHistoryRepository>();
         services.AddDatabaseHealthCheck<MongoHealthCheck>("mongo");
 
         return services;
