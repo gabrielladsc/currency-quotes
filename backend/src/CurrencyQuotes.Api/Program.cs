@@ -1,5 +1,6 @@
 using CurrencyQuotes.Api.ErrorHandling;
 using CurrencyQuotes.Api.HealthChecks;
+using CurrencyQuotes.Api.Migration;
 using CurrencyQuotes.Api.Quotes;
 using CurrencyQuotes.Application;
 using CurrencyQuotes.Infrastructure;
@@ -16,6 +17,12 @@ builder.Services
     .AddQuoteQueries();
 
 var app = builder.Build();
+
+if (args.Contains(DatabaseMigration.CommandLineSwitch))
+{
+    await app.MigrateDatabasesAsync(app.Lifetime.ApplicationStopping);
+    return;
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
