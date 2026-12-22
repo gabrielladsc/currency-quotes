@@ -26,14 +26,19 @@ export class QuoteStore {
   }
 
   /** Keeps whichever snapshot has the latest `fetchedAt`, since answers may arrive out of order. */
-  apply(snapshot: QuoteSnapshot): void {
+  apply(snapshot: QuoteSnapshot, ageMs = 0): void {
     const latest = this.latest();
     if (latest && Date.parse(snapshot.fetchedAt) <= Date.parse(latest.fetchedAt)) {
+      // The same snapshot again, now reported as stale by the server.
+      if (snapshot.fetchedAt === latest.fetchedAt && snapshot.isStale) {
+        this.latest.set(snapshot);
+      }
+
       return;
     }
 
     this.latest.set(snapshot);
-    this.receivedAt.set(Date.now());
+    this.receivedAt.set(Date.now() - ageMs);
     this.now.set(Date.now());
   }
 }

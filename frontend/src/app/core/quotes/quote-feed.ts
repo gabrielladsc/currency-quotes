@@ -83,14 +83,14 @@ export class QuoteFeed {
 
   private load(): void {
     this.api.getLatest().subscribe({
-      next: (snapshot) => this.receive(snapshot),
+      next: ({ snapshot, ageMs }) => this.receive(snapshot, ageMs),
       // With quotes on screen a failure changes nothing: they age and are then marked as stale.
       error: () => this.retryWhileEmpty(),
     });
   }
 
-  private receive(snapshot: QuoteSnapshot): void {
-    this.store.apply(snapshot);
+  private receive(snapshot: QuoteSnapshot, ageMs = 0): void {
+    this.store.apply(snapshot, ageMs);
     this.unavailable.set(false);
   }
 

@@ -27,6 +27,23 @@ describe('QuoteStore', () => {
     expect(store.isStale()).toBe(true);
   });
 
+  it('counts the age a snapshot already had when it arrived', () => {
+    const store = TestBed.inject(QuoteStore);
+
+    store.apply(snapshotAt('2026-12-22T16:10:00Z'), STALE_AFTER_MS + 1);
+
+    expect(store.isStale()).toBe(true);
+  });
+
+  it('turns stale when the server says so about the same snapshot', () => {
+    const store = TestBed.inject(QuoteStore);
+    store.apply(snapshotAt('2026-12-22T16:10:00Z'));
+
+    store.apply(snapshotAt('2026-12-22T16:10:00Z', true));
+
+    expect(store.isStale()).toBe(true);
+  });
+
   it('is stale when the server says so', () => {
     const store = TestBed.inject(QuoteStore);
 
