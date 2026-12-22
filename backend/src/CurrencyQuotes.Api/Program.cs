@@ -3,6 +3,7 @@ using CurrencyQuotes.Api.HealthChecks;
 using CurrencyQuotes.Api.History;
 using CurrencyQuotes.Api.Migration;
 using CurrencyQuotes.Api.Quotes;
+using CurrencyQuotes.Api.Realtime;
 using CurrencyQuotes.Application;
 using CurrencyQuotes.Infrastructure;
 
@@ -10,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApiProblemDetails();
 builder.Services.AddOpenApi();
+builder.Services.AddQuoteRealtime();
 builder.Services
     .AddPostgres(builder.Configuration)
     .AddMongo(builder.Configuration)
@@ -33,5 +35,6 @@ app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Currenc
 app.MapHealthEndpoints();
 app.MapQuoteEndpoints();
 app.MapHistoryEndpoints();
+app.MapQuotesHub();
 
 await app.RunAsync();
