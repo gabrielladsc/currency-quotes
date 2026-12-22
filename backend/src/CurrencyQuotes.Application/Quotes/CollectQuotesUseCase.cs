@@ -10,6 +10,7 @@ public sealed class CollectQuotesUseCase(
     IQuoteProvider quoteProvider,
     IQuoteHistoryRepository historyRepository,
     IQuoteCache quoteCache,
+    IQuoteUpdatePublisher updatePublisher,
     TimeProvider timeProvider)
 {
     // A provider failure propagates before anything is written, so the last snapshot is kept.
@@ -20,6 +21,9 @@ public sealed class CollectQuotesUseCase(
 
         await historyRepository.AddIntradayAsync(quotes, cancellationToken);
         await historyRepository.SaveDailyAsync(quotes.Select(DailyQuote.From).ToList(), cancellationToken);
-        await quoteCache.SaveLatestAsync(new QuoteSnapshot(timeProvider.GetUtcNow(), quotes), cancellationToken);
+        var snapshot = new QuoteSnapshot(timeProvider.GetUtcNow(), quotes);
+        await quoteCache.SaveLatestAsync(snapshot, cancellationToken);
+        // Published last, so that a failure here loses only the notification, never the data.
+        await updatePublisher.PublishAsync(snapshot, cancellationToken);
     }
 }

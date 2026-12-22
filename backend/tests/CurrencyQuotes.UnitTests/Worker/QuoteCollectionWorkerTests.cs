@@ -27,6 +27,7 @@ public sealed class QuoteCollectionWorkerTests
             .AddSingleton<TimeProvider>(timeProvider)
             .AddSingleton(quoteProvider)
             .AddSingleton(Substitute.For<IQuoteCache>())
+            .AddSingleton(Substitute.For<IQuoteUpdatePublisher>())
             .AddSingleton(Substitute.For<IQuoteHistoryRepository>())
             .AddQuoteCollection()
             .BuildServiceProvider();

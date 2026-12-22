@@ -14,6 +14,7 @@ public sealed class CollectQuotesUseCaseTests
     private readonly IQuoteProvider _quoteProvider = Substitute.For<IQuoteProvider>();
     private readonly IQuoteCache _quoteCache = Substitute.For<IQuoteCache>();
     private readonly IQuoteHistoryRepository _historyRepository = Substitute.For<IQuoteHistoryRepository>();
+    private readonly IQuoteUpdatePublisher _updatePublisher = Substitute.For<IQuoteUpdatePublisher>();
     private readonly FakeTimeProvider _timeProvider = new(new DateTimeOffset(2026, 12, 22, 12, 0, 0, TimeSpan.Zero));
 
     [Fact]
@@ -57,5 +58,20 @@ public sealed class CollectQuotesUseCaseTests
             Arg.Any<CancellationToken>());
     }
 
-    private CollectQuotesUseCase CreateUseCase() => new(_quoteProvider, _historyRepository, _quoteCache, _timeProvider);
+    [Fact]
+    public async Task CollectAsync_PublishesTheSnapshotOnlyAfterStoringIt()
+    {
+        IReadOnlyList<Quote> quotes = [new("USD", 1, 1, 1, 1, 0, _timeProvider.GetUtcNow())];
+        _quoteProvider.GetLatestAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>()).Returns(quotes);
+
+        await CreateUseCase().CollectAsync(TestContext.Current.CancellationToken);
+
+        Received.InOrder(() =>
+        {
+            _quoteCache.SaveLatestAsync(Arg.Any<QuoteSnapshot>(), Arg.Any<CancellationToken>());
+            _updatePublisher.PublishAsync(Arg.Any<QuoteSnapshot>(), Arg.Any<CancellationToken>());
+        });
+    }
+
+    private CollectQuotesUseCase CreateUseCase() => new(_quoteProvider, _historyRepository, _quoteCache, _updatePublisher, _timeProvider);
 }

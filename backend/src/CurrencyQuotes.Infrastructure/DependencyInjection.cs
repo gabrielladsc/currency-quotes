@@ -5,6 +5,7 @@ using CurrencyQuotes.Infrastructure.Configuration;
 using CurrencyQuotes.Infrastructure.HealthChecks;
 using CurrencyQuotes.Infrastructure.History;
 using CurrencyQuotes.Infrastructure.Initialization;
+using CurrencyQuotes.Infrastructure.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -50,6 +51,7 @@ public static class DependencyInjection
             return ConnectionMultiplexer.Connect(redisConfiguration);
         });
         services.AddSingleton<IQuoteCache, RedisQuoteCache>();
+        services.AddSingleton<IQuoteUpdatePublisher, RedisQuoteUpdates>();
         services.AddDatabaseHealthCheck<RedisHealthCheck>("redis");
 
         return services;
