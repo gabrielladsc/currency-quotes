@@ -123,6 +123,7 @@ docs/         PLAN.md
 ### Technical rules
 
 - Configuration uses the Options pattern, validated at startup. Values come from environment variables.
+- No address, credential, database name or other value that depends on the environment is written in code, not even as a default. Its development default lives in `docker-compose.yml` and `appsettings.Development.json`, and `.env.example` lists it.
 - Never commit a secret. Only clearly named development defaults may be in the repository.
 - Pass `CancellationToken` through every asynchronous call.
 - Errors use `ProblemDetails` with a `code`. Do not swallow exceptions.

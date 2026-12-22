@@ -151,11 +151,15 @@ Compose has working defaults for everything. `.env` is optional, and `.env.examp
 | Variable | Default | Used by |
 |---|---|---|
 | `WEB_PORT` | `8080` | Published port |
+| `AWESOMEAPI_URL` | `https://economia.awesomeapi.com.br/` | Worker |
 | `AWESOMEAPI_KEY` | empty | Worker; sent as `x-api-key` only when set |
 | `QUOTE_COLLECTION_INTERVAL_SECONDS` | `60` (minimum 30) | Worker |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | development values, `currency_quotes` | PostgreSQL, API, migrator |
+| `MONGO_DATABASE` | `currency_quotes` | API, worker, migrator |
 | `JWT_SIGNING_KEY` | development-only value, at least 32 bytes | API |
+| `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_LIFETIME_MINUTES` | `currency-quotes`, `currency-quotes-web`, `60` | API |
 | `SEED_DEMO_USER` | `true` in Compose, `false` in code | Migrator |
+| `DEMO_USER_NAME`, `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | the evaluation account | Migrator |
 
 Compose maps them to .NET keys such as `QuoteCollection__IntervalSeconds`. Invalid options stop the process at startup with a clear message.
 
