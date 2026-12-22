@@ -1,0 +1,49 @@
+@if (store.isStale()) {
+  <div class="banner sheet" role="status">
+    Cotações desatualizadas. Última consulta às {{ lastCheck() }}.
+  </div>
+}
+<h1 class="page-title inset">Cotações em reais</h1>
+
+@if (store.snapshot()) {
+  <p class="updated inset">Última consulta às {{ lastCheck() }}</p>
+  <div class="sheet">
+    <div class="table-bar">
+      <input
+        #search
+        class="search"
+        type="search"
+        placeholder="Buscar moeda"
+        aria-label="Buscar moeda"
+        (input)="searchTerm.set(search.value)"
+      />
+    </div>
+    @if (visibleQuotes().length) {
+      <div role="table" aria-label="Cotações em reais">
+        <div class="head quote-grid" role="row">
+          <span class="identity" role="columnheader">Moeda</span>
+          <span role="columnheader">Compra</span>
+          <span role="columnheader">Venda</span>
+          <span role="columnheader">Variação</span>
+          <span role="columnheader">Mínima</span>
+          <span role="columnheader">Máxima</span>
+          <span role="columnheader">Horário</span>
+        </div>
+        @for (quote of visibleQuotes(); track quote.currencyCode) {
+          <app-quote-row [quote]="quote" />
+        }
+      </div>
+    } @else {
+      <p class="empty">Nenhuma moeda encontrada.</p>
+    }
+  </div>
+} @else if (feed.isUnavailable()) {
+  <p class="sheet empty initial">As cotações ainda não estão disponíveis. Tentando novamente…</p>
+} @else {
+  <p class="updated inset">Carregando…</p>
+  <div class="sheet" aria-hidden="true">
+    @for (row of skeletonRows; track row) {
+      <div class="skeleton-row"><div class="skeleton"></div></div>
+    }
+  </div>
+}
