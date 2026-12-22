@@ -164,7 +164,7 @@ Compose maps them to .NET keys such as `QuoteCollection__IntervalSeconds`. Inval
 1. External calls are constant: one per cycle for one user or 100,000.
 2. Reads of current quotes come from Redis. History queries are indexed and return at most about 1,500 points.
 3. The API holds no session state, so instances can be added freely. Each relays updates to its own connections.
-4. Nginx uses an `upstream` with `zone`, `server api:8080 resolve` and Docker's resolver, so new instances are found without a restart. `resolve` needs Nginx 1.27.3 or later. Set `worker_connections` to 16384 and a matching `worker_rlimit_nofile`.
+4. Nginx uses an `upstream` with `zone`, `server api:8080 resolve` and Docker's resolver, so new instances are found without a restart. It balances by `least_conn`, because WebSockets are long-lived. `resolve` needs Nginx 1.27.3 or later. Set `worker_connections` to 16384 and a matching `worker_rlimit_nofile`.
 5. Evidence: a k6 script opens WebSocket connections and calls `GET /api/quotes` against `--scale api=3`.
 
 **Load test target:** 3,000 simultaneous WebSocket clients for at least 3 minutes; at least 99% connect and receive an update; HTTP failures under 1%; `GET /api/quotes` p95 under 500 ms. The README reports measured results and the machine used, whatever they are.
