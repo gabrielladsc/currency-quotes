@@ -78,6 +78,7 @@ services:
     environment:
       ConnectionStrings__Mongo: mongodb://mongo:27017
       ConnectionStrings__Redis: redis:6379
+      AwesomeApi__BaseUrl: ${AWESOMEAPI_URL:-https://economia.awesomeapi.com.br/}
       AwesomeApi__ApiKey: ${AWESOMEAPI_KEY:-}
       QuoteCollection__IntervalSeconds: ${QUOTE_COLLECTION_INTERVAL_SECONDS:-60}
     depends_on:

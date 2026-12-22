@@ -75,6 +75,18 @@ public sealed class AwesomeApiQuoteProviderTests
         Assert.Equal([5.6673m, 5.6419m], quotes.Select(quote => quote.Bid));
     }
 
+    [Fact]
+    public async Task GetLatestAsync_CallsTheConfiguredAddressEvenWithoutATrailingSlash()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, Sample);
+        await using var provider = CreateServices(handler, baseUrl: "http://proxy.test/awesome");
+
+        await provider.GetRequiredService<IQuoteProvider>()
+            .GetLatestAsync(["USD"], TestContext.Current.CancellationToken);
+
+        Assert.Equal("http://proxy.test/awesome/json/last/USD-BRL", Assert.Single(handler.Requests).RequestUri?.AbsoluteUri);
+    }
+
     private static async Task<IReadOnlyList<Quote>> GetLatestAsync(
         FakeHttpMessageHandler handler,
         string[] currencyCodes,
@@ -86,10 +98,17 @@ public sealed class AwesomeApiQuoteProviderTests
             .GetLatestAsync(currencyCodes, TestContext.Current.CancellationToken);
     }
 
-    private static ServiceProvider CreateServices(FakeHttpMessageHandler handler, string? apiKey = null)
+    private static ServiceProvider CreateServices(
+        FakeHttpMessageHandler handler,
+        string? apiKey = null,
+        string baseUrl = "https://provider.test/")
     {
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["AwesomeApi:ApiKey"] = apiKey })
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["AwesomeApi:BaseUrl"] = baseUrl,
+                ["AwesomeApi:ApiKey"] = apiKey,
+            })
             .Build();
         var services = new ServiceCollection().AddLogging().AddAwesomeApiQuoteProvider(configuration);
         services.ConfigureHttpClientDefaults(client => client.ConfigurePrimaryHttpMessageHandler(() => handler));

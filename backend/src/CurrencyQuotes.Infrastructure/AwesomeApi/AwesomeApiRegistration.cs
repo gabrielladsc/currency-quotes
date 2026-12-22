@@ -20,12 +20,15 @@ public static class AwesomeApiRegistration
         services.AddOptions<AwesomeApiOptions>()
             .Bind(configuration.GetSection(AwesomeApiOptions.SectionName))
             .ValidateDataAnnotations()
+            .Validate(
+                options => options.BaseUrl is null or { IsAbsoluteUri: true, Scheme: "http" or "https" },
+                "AwesomeApi:BaseUrl must be an absolute HTTP address.")
             .ValidateOnStart();
 
         services.AddHttpClient<AwesomeApiQuoteProvider>((provider, client) =>
             {
                 var options = provider.GetRequiredService<IOptions<AwesomeApiOptions>>().Value;
-                client.BaseAddress = options.BaseUrl;
+                client.BaseAddress = WithTrailingSlash(options.BaseUrl!);
 
                 if (!string.IsNullOrWhiteSpace(options.ApiKey))
                 {
@@ -49,4 +52,8 @@ public static class AwesomeApiRegistration
 
         return services;
     }
+
+    // Request paths are relative, so without it the last segment of the address would be replaced.
+    private static Uri WithTrailingSlash(Uri address) =>
+        address.AbsoluteUri.EndsWith('/') ? address : new Uri(address.AbsoluteUri + "/");
 }
