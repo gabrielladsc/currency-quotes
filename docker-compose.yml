@@ -50,6 +50,9 @@ services:
     environment:
       <<: *api-environment
       Seed__DemoUser: ${SEED_DEMO_USER:-true}
+      DemoUser__Name: ${DEMO_USER_NAME:-Avaliador}
+      DemoUser__Email: ${DEMO_USER_EMAIL:-avaliador@teste.com}
+      DemoUser__Password: ${DEMO_USER_PASSWORD:-Teste@123}
     depends_on:
       postgres:
         condition: service_healthy

@@ -17,6 +17,7 @@ builder.Services.AddApiProblemDetails();
 builder.Services.AddOpenApi(options => options.AddBearerSecurity());
 builder.Services.AddJwtAuthentication();
 builder.Services.AddQuoteRealtime();
+builder.Services.AddDatabaseMigration();
 builder.Services
     .AddPostgres(builder.Configuration)
     .AddMongo(builder.Configuration)

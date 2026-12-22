@@ -19,10 +19,12 @@ public sealed class DemoUserSeedTests(DatabaseContainers databases) : IClassFixt
         var favorites = scope.ServiceProvider.GetRequiredService<FavoriteCurrenciesUseCase>();
         var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
-        await seed.SeedAsync(cancellationToken);
-        var user = await users.FindByEmailAsync(SeedDemoUserUseCase.Email, cancellationToken);
+        var account = new DemoAccount("Demo", "Demo@Example.com", "secret-password");
+
+        await seed.SeedAsync(account, cancellationToken);
+        var user = await users.FindByEmailAsync("demo@example.com", cancellationToken);
         await favorites.RemoveAsync(user!.Id, "BTC", cancellationToken);
-        await seed.SeedAsync(cancellationToken);
+        await seed.SeedAsync(account, cancellationToken);
 
         Assert.Equal(["USD", "EUR"], await favorites.GetAsync(user.Id, cancellationToken));
     }
