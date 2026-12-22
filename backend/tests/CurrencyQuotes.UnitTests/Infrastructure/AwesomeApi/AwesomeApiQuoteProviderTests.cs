@@ -1,0 +1,96 @@
+using System.Net;
+using System.Text;
+using CurrencyQuotes.Application.Quotes;
+using CurrencyQuotes.Domain.Quotes;
+using CurrencyQuotes.Infrastructure.AwesomeApi;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CurrencyQuotes.UnitTests.Infrastructure.AwesomeApi;
+
+public sealed class AwesomeApiQuoteProviderTests
+{
+    private static readonly string Sample = File.ReadAllText(
+        Path.Combine(AppContext.BaseDirectory, "Infrastructure", "AwesomeApi", "Samples", "latest.json"));
+
+    [Fact]
+    public async Task GetLatestAsync_ParsesStringNumbersAndBothTimestampUnits()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, Sample);
+
+        var quotes = await GetLatestAsync(handler, ["USD", "JPY"]);
+
+        Assert.Equal(5.665m, quotes[0].Bid);
+        Assert.Equal(0.409435m, quotes[0].ChangePercentage);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1797945898), quotes[0].QuotedAt);
+        Assert.Equal(0.03505597m, quotes[1].Bid);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1797945886), quotes[1].QuotedAt);
+    }
+
+    [Fact]
+    public async Task GetLatestAsync_RequestsAllCurrenciesAtOnceAndSendsTheApiKey()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, Sample);
+
+        await GetLatestAsync(handler, ["USD", "JPY"], apiKey: "test-key");
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal("/json/last/USD-BRL,JPY-BRL", request.RequestUri?.AbsolutePath);
+        Assert.Equal("test-key", request.Headers.GetValues("x-api-key").Single());
+    }
+
+    [Fact]
+    public async Task GetLatestAsync_WhenCurrencyIsMissing_ReturnsTheOthers()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, Sample);
+
+        var quotes = await GetLatestAsync(handler, ["USD", "EUR"]);
+
+        Assert.Equal("USD", Assert.Single(quotes).CurrencyCode);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    public async Task GetLatestAsync_WhenRequestIsRejected_ThrowsWithoutRetrying(HttpStatusCode statusCode)
+    {
+        var handler = new FakeHttpMessageHandler(statusCode, "{}");
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => GetLatestAsync(handler, ["USD"]));
+
+        Assert.Single(handler.Requests);
+    }
+
+    private static async Task<IReadOnlyList<Quote>> GetLatestAsync(
+        FakeHttpMessageHandler handler,
+        string[] currencyCodes,
+        string? apiKey = null)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["AwesomeApi:ApiKey"] = apiKey })
+            .Build();
+        var services = new ServiceCollection().AddLogging().AddAwesomeApiQuoteProvider(configuration);
+        services.ConfigureHttpClientDefaults(client => client.ConfigurePrimaryHttpMessageHandler(() => handler));
+        await using var provider = services.BuildServiceProvider();
+
+        return await provider.GetRequiredService<IQuoteProvider>()
+            .GetLatestAsync(currencyCodes, TestContext.Current.CancellationToken);
+    }
+
+    private sealed class FakeHttpMessageHandler(HttpStatusCode statusCode, string body) : HttpMessageHandler
+    {
+        public List<HttpRequestMessage> Requests { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            Requests.Add(request);
+
+            return Task.FromResult(new HttpResponseMessage(statusCode)
+            {
+                Content = new StringContent(body, Encoding.UTF8, "application/json"),
+            });
+        }
+    }
+}

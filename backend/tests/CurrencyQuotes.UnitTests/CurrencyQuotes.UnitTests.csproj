@@ -21,4 +21,8 @@
     <ProjectReference Include="..\..\src\CurrencyQuotes.Infrastructure\CurrencyQuotes.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="**\Samples\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
