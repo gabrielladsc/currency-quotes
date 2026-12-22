@@ -8,6 +8,14 @@
   >
     <span class="connection-text">{{ connection().label }}</span>
   </span>
+  @if (sessions.user(); as user) {
+    <span class="user">
+      <span class="user-name">{{ user.name }}</span>
+      <button type="button" class="text-button" (click)="signOut()">Sair</button>
+    </span>
+  } @else {
+    <a class="text-button" routerLink="/entrar">Entrar</a>
+  }
 </header>
 <main>
   <router-outlet />

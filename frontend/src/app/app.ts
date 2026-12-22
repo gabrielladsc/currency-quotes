@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { SessionStore } from './core/auth/session-store';
 import { QuoteFeed } from './core/quotes/quote-feed';
 import { QuoteStore } from './core/quotes/quote-store';
 
@@ -13,6 +14,8 @@ import { QuoteStore } from './core/quotes/quote-store';
 export class App {
   private readonly feed = inject(QuoteFeed);
   private readonly store = inject(QuoteStore);
+  private readonly router = inject(Router);
+  protected readonly sessions = inject(SessionStore);
 
   protected readonly connection = computed(() => {
     switch (this.feed.status()) {
@@ -31,5 +34,10 @@ export class App {
 
   constructor() {
     this.feed.start();
+  }
+
+  protected signOut(): void {
+    this.sessions.end();
+    void this.router.navigateByUrl('/');
   }
 }

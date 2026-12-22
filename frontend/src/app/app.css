@@ -60,3 +60,22 @@ main {
     padding: 0 0 16px;
   }
 }
+
+.user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-bar .text-button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 599px) {
+  .user-name {
+    display: none;
+  }
+}

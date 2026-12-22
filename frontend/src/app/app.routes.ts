@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { guestGuard } from './features/auth/guest.guard';
 import { NotFoundPage } from './features/not-found/not-found-page';
 import { QuotesPage } from './features/quotes/quotes-page';
 
@@ -8,6 +9,16 @@ export const routes: Routes = [
     path: 'moedas/:code',
     // Loaded on demand, together with the chart library.
     loadComponent: () => import('./features/history/history-page').then((m) => m.HistoryPage),
+  },
+  {
+    path: 'entrar',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'cadastro',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/register-page').then((m) => m.RegisterPage),
   },
   { path: '**', component: NotFoundPage },
 ];
