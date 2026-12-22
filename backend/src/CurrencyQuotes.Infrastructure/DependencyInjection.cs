@@ -1,11 +1,15 @@
+using CurrencyQuotes.Application.Favorites;
 using CurrencyQuotes.Application.History;
 using CurrencyQuotes.Application.Quotes;
+using CurrencyQuotes.Application.Users;
 using CurrencyQuotes.Infrastructure.Caching;
 using CurrencyQuotes.Infrastructure.Configuration;
 using CurrencyQuotes.Infrastructure.HealthChecks;
 using CurrencyQuotes.Infrastructure.History;
 using CurrencyQuotes.Infrastructure.Initialization;
 using CurrencyQuotes.Infrastructure.Messaging;
+using CurrencyQuotes.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -22,6 +26,10 @@ public static class DependencyInjection
     {
         services.RequireConnectionString(configuration, nameof(DatabaseOptions.Postgres), options => options.Postgres);
         services.AddSingleton(provider => NpgsqlDataSource.Create(GetDatabaseOptions(provider).Postgres));
+        services.AddDbContext<AppDbContext>((provider, options) =>
+            options.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>()));
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IFavoriteRepository, FavoriteRepository>();
         services.AddDatabaseHealthCheck<PostgresHealthCheck>("postgres");
 
         return services;
