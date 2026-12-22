@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddSingleton(provider => NpgsqlDataSource.Create(GetDatabaseOptions(provider).Postgres));
         services.AddDbContext<AppDbContext>((provider, options) =>
             options.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>()));
+        services.AddSingleton<IDatabaseInitializer, RelationalMigrationInitializer>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IFavoriteRepository, FavoriteRepository>();
         services.AddDatabaseHealthCheck<PostgresHealthCheck>("postgres");

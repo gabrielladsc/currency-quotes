@@ -1,7 +1,6 @@
 using CurrencyQuotes.Application.History;
 using CurrencyQuotes.Domain.History;
 using CurrencyQuotes.Domain.Quotes;
-using CurrencyQuotes.Infrastructure.Initialization;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CurrencyQuotes.IntegrationTests;
@@ -48,10 +47,7 @@ public sealed class QuoteHistoryRepositoryTests(DatabaseContainers databases) : 
 
     private static async Task<IQuoteHistoryRepository> CreateRepositoryAsync(ApiFactory factory)
     {
-        foreach (var initializer in factory.Services.GetServices<IDatabaseInitializer>())
-        {
-            await initializer.InitializeAsync(TestContext.Current.CancellationToken);
-        }
+        await DatabaseSetup.InitializeAsync(factory, TestContext.Current.CancellationToken);
 
         return factory.Services.GetRequiredService<IQuoteHistoryRepository>();
     }
