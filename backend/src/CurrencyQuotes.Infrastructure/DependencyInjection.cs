@@ -40,6 +40,10 @@ public static class DependencyInjection
     {
         services.RequireConnectionString(configuration, nameof(DatabaseOptions.Mongo), options => options.Mongo);
         services.AddSingleton<IMongoClient>(provider => new MongoClient(GetDatabaseOptions(provider).Mongo));
+        services.AddOptions<MongoOptions>()
+            .Bind(configuration.GetSection(MongoOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddSingleton<HistoryCollections>();
         services.AddSingleton<IQuoteHistoryRepository, MongoQuoteHistoryRepository>();
         services.AddSingleton<IDatabaseInitializer, HistoryIndexInitializer>();

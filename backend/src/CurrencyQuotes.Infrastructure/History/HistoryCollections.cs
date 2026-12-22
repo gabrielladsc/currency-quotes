@@ -1,12 +1,12 @@
+using CurrencyQuotes.Infrastructure.Configuration;
+using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 
 namespace CurrencyQuotes.Infrastructure.History;
 
-internal sealed class HistoryCollections(IMongoClient mongoClient)
+internal sealed class HistoryCollections(IMongoClient mongoClient, IOptions<MongoOptions> options)
 {
-    private const string DatabaseName = "currency_quotes";
-
-    private readonly IMongoDatabase _database = mongoClient.GetDatabase(DatabaseName);
+    private readonly IMongoDatabase _database = mongoClient.GetDatabase(options.Value.Database);
 
     public IMongoCollection<IntradayQuoteDocument> Intraday =>
         _database.GetCollection<IntradayQuoteDocument>("intraday_quotes");
