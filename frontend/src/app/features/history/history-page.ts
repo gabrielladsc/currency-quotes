@@ -3,10 +3,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, map, Observable, of, startWith, switchMap } from 'rxjs';
+import { FavoritesStore } from '../../core/favorites/favorites-store';
 import { HistoryApi } from '../../core/history/history-api';
 import { QuoteStore } from '../../core/quotes/quote-store';
 import { ChangeIndicator } from '../../shared/components/change-indicator';
 import { CurrencyFlag } from '../../shared/components/currency-flag';
+import { FavoriteButton } from '../../shared/components/favorite-button';
 import { LineChart } from '../../shared/components/line-chart';
 import { FlashOnChange } from '../../shared/directives/flash-on-change';
 import { formatPrice } from '../../shared/formatting/price';
@@ -27,7 +29,7 @@ const PERIODS: { key: HistoryPeriod; label: string }[] = [
 
 @Component({
   selector: 'app-history-page',
-  imports: [ChangeIndicator, CurrencyFlag, FlashOnChange, LineChart, RouterLink],
+  imports: [ChangeIndicator, CurrencyFlag, FavoriteButton, FlashOnChange, LineChart, RouterLink],
   templateUrl: './history-page.html',
   styleUrl: './history-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +40,7 @@ export class HistoryPage {
 
   private readonly api = inject(HistoryApi);
   private readonly store = inject(QuoteStore);
+  protected readonly favorites = inject(FavoritesStore);
 
   protected readonly periods = PERIODS;
   protected readonly period = signal<HistoryPeriod>('30d');

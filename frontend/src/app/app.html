@@ -20,3 +20,13 @@
 <main>
   <router-outlet />
 </main>
+@if (notifier.current(); as notification) {
+  <div class="toast" role="alert">
+    {{ notification.text }}
+    @if (notification.link; as link) {
+      <a class="text-button" [routerLink]="link.path" (click)="notifier.dismiss()">{{
+        link.label
+      }}</a>
+    }
+  </div>
+}

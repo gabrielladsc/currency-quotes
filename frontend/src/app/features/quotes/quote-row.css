@@ -75,3 +75,11 @@
   inset: 0;
   padding: 0;
 }
+
+/* Above the link that covers the row. */
+.star-cell {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  text-align: center;
+}

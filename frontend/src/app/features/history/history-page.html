@@ -13,6 +13,11 @@
           {{ quote()?.name ?? currencyCode() }}
           <span class="pair">{{ currencyCode() }}/BRL</span>
         </h1>
+        <app-favorite-button
+          [currencyCode]="currencyCode()"
+          [isFavorite]="favorites.codes().has(currencyCode())"
+          (toggled)="favorites.toggle(currencyCode())"
+        />
       </div>
       @if (quote(); as quote) {
         <div class="quote-line">

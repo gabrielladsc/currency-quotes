@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -32,7 +34,12 @@ describe('QuotesPage', () => {
   beforeEach(async () => {
     isUnavailable.set(false);
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: QuoteFeed, useValue: { isUnavailable } }],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: QuoteFeed, useValue: { isUnavailable } },
+      ],
     });
     fixture = TestBed.createComponent(QuotesPage);
     await fixture.whenStable();

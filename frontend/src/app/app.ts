@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { SessionStore } from './core/auth/session-store';
+import { Notifier } from './core/notifications/notifier';
 import { QuoteFeed } from './core/quotes/quote-feed';
 import { QuoteStore } from './core/quotes/quote-store';
 
@@ -16,6 +17,7 @@ export class App {
   private readonly store = inject(QuoteStore);
   private readonly router = inject(Router);
   protected readonly sessions = inject(SessionStore);
+  protected readonly notifier = inject(Notifier);
 
   protected readonly connection = computed(() => {
     switch (this.feed.status()) {

@@ -3,6 +3,13 @@
   [routerLink]="['/moedas', quote().currencyCode]"
   [attr.aria-label]="'Ver histórico de ' + quote().name"
 ></a>
+<span class="star-cell" role="cell">
+  <app-favorite-button
+    [currencyCode]="quote().currencyCode"
+    [isFavorite]="isFavorite()"
+    (toggled)="favoriteToggled.emit()"
+  />
+</span>
 <span class="identity" role="cell">
   <app-currency-flag [currencyCode]="quote().currencyCode" />
   <span>

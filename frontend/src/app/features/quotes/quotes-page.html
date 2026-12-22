@@ -21,6 +21,7 @@
     @if (visibleQuotes().length) {
       <div role="table" aria-label="Cotações em reais">
         <div class="head quote-grid" role="row">
+          <span role="columnheader" aria-label="Favorita"></span>
           <span class="identity" role="columnheader">Moeda</span>
           <span role="columnheader">Compra</span>
           <span role="columnheader">Venda</span>
@@ -30,7 +31,11 @@
           <span role="columnheader">Horário</span>
         </div>
         @for (quote of visibleQuotes(); track quote.currencyCode) {
-          <app-quote-row [quote]="quote" />
+          <app-quote-row
+            [quote]="quote"
+            [isFavorite]="favorites.codes().has(quote.currencyCode)"
+            (favoriteToggled)="favorites.toggle(quote.currencyCode)"
+          />
         }
       </div>
     } @else {
