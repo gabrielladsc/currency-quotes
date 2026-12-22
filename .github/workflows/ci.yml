@@ -39,3 +39,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose build
+      # The worker is not started: nothing here may call the real provider.
+      - run: docker compose up -d --wait web
+      - name: Authentication requests are limited per client
+        run: |
+          for attempt in $(seq 20); do
+            curl --silent --output /dev/null --write-out '%{http_code}\n' \
+              --header 'Content-Type: application/json' --data '{}' http://localhost:8080/api/auth/login
+          done > status-codes.txt
+          grep --quiet --line-regexp 400 status-codes.txt
+          grep --quiet --line-regexp 429 status-codes.txt
