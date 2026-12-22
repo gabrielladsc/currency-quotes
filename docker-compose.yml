@@ -101,6 +101,19 @@ services:
       interval: 10s
       retries: 6
 
+  # Optional, never started by default: docker compose --profile load-test run --rm load-test
+  load-test:
+    image: grafana/k6:2.4.0
+    profiles: [load-test]
+    command: ["run", "/load-tests/quotes.js"]
+    volumes:
+      - ./load-tests:/load-tests:ro
+    environment:
+      CLIENTS: ${LOAD_TEST_CLIENTS:-3000}
+      HOLD_SECONDS: ${LOAD_TEST_HOLD_SECONDS:-180}
+    ulimits:
+      nofile: 65536
+
 volumes:
   postgres-data:
   mongo-data:
