@@ -31,11 +31,14 @@ services:
       interval: 5s
       retries: 10
 
-  api:
+  # Prepares the databases once, before any API or worker instance starts.
+  migrator:
+    image: currency-quotes-api
     build:
       context: ./backend
       target: api
-    environment:
+    command: ["--migrate"]
+    environment: &api-environment
       ConnectionStrings__Postgres: Host=postgres;Database=${POSTGRES_DB:-currency_quotes};Username=${POSTGRES_USER:-currency_quotes_dev};Password=${POSTGRES_PASSWORD:-dev_only_password}
       ConnectionStrings__Mongo: mongodb://mongo:27017
       ConnectionStrings__Redis: redis:6379
@@ -44,6 +47,16 @@ services:
         condition: service_healthy
       mongo:
         condition: service_healthy
+
+  api:
+    image: currency-quotes-api
+    build:
+      context: ./backend
+      target: api
+    environment: *api-environment
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     healthcheck:
