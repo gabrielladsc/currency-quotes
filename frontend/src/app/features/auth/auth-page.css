@@ -12,14 +12,13 @@ h1 {
 }
 
 .field {
-  display: grid;
-  gap: 4px;
-  color: var(--muted);
+  position: relative;
+  display: block;
 }
 
 input {
   width: 100%;
-  padding: 12px;
+  padding: 14px 12px;
   border: 1px solid var(--muted);
   border-radius: 4px;
   background: none;
@@ -30,6 +29,29 @@ input {
 input:focus {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
+}
+
+/* The label rests inside the empty field and moves to the border when there is content. */
+.field span {
+  position: absolute;
+  top: 14px;
+  left: 9px;
+  padding: 0 4px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 16px;
+  pointer-events: none;
+  transition: 0.15s;
+}
+
+input:focus + span,
+input:not(:placeholder-shown) + span {
+  top: -9px;
+  font-size: 12px;
+}
+
+input:focus + span {
+  color: var(--primary);
 }
 
 small,

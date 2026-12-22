@@ -6,20 +6,29 @@
     <p class="error" role="alert">Sua sessão expirou. Entre novamente.</p>
   }
 
-  <label class="field">
-    <span>E-mail</span>
-    <input type="email" formControlName="email" autocomplete="email" />
+  <div>
+    <label class="field">
+      <input type="email" formControlName="email" autocomplete="email" placeholder=" " />
+      <span>E-mail</span>
+    </label>
     @if (form.controls.email.touched && form.controls.email.invalid) {
       <small>Informe um e-mail válido.</small>
     }
-  </label>
-  <label class="field">
-    <span>Senha</span>
-    <input type="password" formControlName="password" autocomplete="current-password" />
+  </div>
+  <div>
+    <label class="field">
+      <input
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+        placeholder=" "
+      />
+      <span>Senha</span>
+    </label>
     @if (form.controls.password.touched && form.controls.password.invalid) {
       <small>A senha tem de 8 a 128 caracteres.</small>
     }
-  </label>
+  </div>
 
   <div class="actions">
     <a class="text-button" routerLink="/cadastro">Criar conta</a>
