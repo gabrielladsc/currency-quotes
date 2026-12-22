@@ -5,4 +5,9 @@
     <ProjectReference Include="..\CurrencyQuotes.Infrastructure\CurrencyQuotes.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+
 </Project>
