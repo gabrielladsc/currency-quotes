@@ -1,4 +1,5 @@
 using System.Net;
+using CurrencyQuotes.Application.History;
 using CurrencyQuotes.Application.Quotes;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +22,7 @@ public static class AwesomeApiRegistration
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddHttpClient<IQuoteProvider, AwesomeApiQuoteProvider>((provider, client) =>
+        services.AddHttpClient<AwesomeApiQuoteProvider>((provider, client) =>
             {
                 var options = provider.GetRequiredService<IOptions<AwesomeApiOptions>>().Value;
                 client.BaseAddress = options.BaseUrl;
@@ -42,6 +43,9 @@ public static class AwesomeApiRegistration
                         ? ValueTask.FromResult(false)
                         : defaultShouldHandle(arguments);
             });
+
+        services.AddTransient<IQuoteProvider>(provider => provider.GetRequiredService<AwesomeApiQuoteProvider>());
+        services.AddTransient<IQuoteHistoryProvider>(provider => provider.GetRequiredService<AwesomeApiQuoteProvider>());
 
         return services;
     }

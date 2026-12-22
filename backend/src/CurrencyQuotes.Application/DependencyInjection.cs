@@ -1,3 +1,4 @@
+using CurrencyQuotes.Application.History;
 using CurrencyQuotes.Application.Quotes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -18,6 +19,7 @@ public static class DependencyInjection
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<CollectQuotesUseCase>();
+        services.AddScoped<BackfillHistoryUseCase>();
 
         return services;
     }

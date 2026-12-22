@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using CurrencyQuotes.Application.History;
 using CurrencyQuotes.Application.Quotes;
 using CurrencyQuotes.Domain.Quotes;
 using CurrencyQuotes.Infrastructure.AwesomeApi;
@@ -10,8 +11,7 @@ namespace CurrencyQuotes.UnitTests.Infrastructure.AwesomeApi;
 
 public sealed class AwesomeApiQuoteProviderTests
 {
-    private static readonly string Sample = File.ReadAllText(
-        Path.Combine(AppContext.BaseDirectory, "Infrastructure", "AwesomeApi", "Samples", "latest.json"));
+    private static readonly string Sample = ReadSample("latest.json");
 
     [Fact]
     public async Task GetLatestAsync_ParsesStringNumbersAndBothTimestampUnits()
@@ -61,21 +61,44 @@ public sealed class AwesomeApiQuoteProviderTests
         Assert.Single(handler.Requests);
     }
 
+    [Fact]
+    public async Task GetDailyAsync_WhenLaterItemsOmitTheCurrency_UsesTheRequestedOne()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ReadSample("daily.json"));
+        await using var provider = CreateServices(handler);
+
+        var quotes = await provider.GetRequiredService<IQuoteHistoryProvider>()
+            .GetDailyAsync("USD", 90, TestContext.Current.CancellationToken);
+
+        Assert.Equal("/json/daily/USD-BRL/90", Assert.Single(handler.Requests).RequestUri?.AbsolutePath);
+        Assert.All(quotes, quote => Assert.Equal("USD", quote.CurrencyCode));
+        Assert.Equal([5.6673m, 5.6419m], quotes.Select(quote => quote.Bid));
+    }
+
     private static async Task<IReadOnlyList<Quote>> GetLatestAsync(
         FakeHttpMessageHandler handler,
         string[] currencyCodes,
         string? apiKey = null)
+    {
+        await using var provider = CreateServices(handler, apiKey);
+
+        return await provider.GetRequiredService<IQuoteProvider>()
+            .GetLatestAsync(currencyCodes, TestContext.Current.CancellationToken);
+    }
+
+    private static ServiceProvider CreateServices(FakeHttpMessageHandler handler, string? apiKey = null)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["AwesomeApi:ApiKey"] = apiKey })
             .Build();
         var services = new ServiceCollection().AddLogging().AddAwesomeApiQuoteProvider(configuration);
         services.ConfigureHttpClientDefaults(client => client.ConfigurePrimaryHttpMessageHandler(() => handler));
-        await using var provider = services.BuildServiceProvider();
 
-        return await provider.GetRequiredService<IQuoteProvider>()
-            .GetLatestAsync(currencyCodes, TestContext.Current.CancellationToken);
+        return services.BuildServiceProvider();
     }
+
+    private static string ReadSample(string fileName) => File.ReadAllText(
+        Path.Combine(AppContext.BaseDirectory, "Infrastructure", "AwesomeApi", "Samples", fileName));
 
     private sealed class FakeHttpMessageHandler(HttpStatusCode statusCode, string body) : HttpMessageHandler
     {

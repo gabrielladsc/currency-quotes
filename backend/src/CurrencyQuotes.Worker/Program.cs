@@ -2,6 +2,7 @@ using CurrencyQuotes.Application;
 using CurrencyQuotes.Infrastructure;
 using CurrencyQuotes.Infrastructure.AwesomeApi;
 using CurrencyQuotes.Worker.Collection;
+using CurrencyQuotes.Worker.History;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -16,6 +17,7 @@ builder.Services.AddOptions<QuoteCollectionOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 builder.Services.AddHostedService<QuoteCollectionWorker>();
+builder.Services.AddHostedService<HistoryBackfillWorker>();
 
 var host = builder.Build();
 await host.RunAsync();
