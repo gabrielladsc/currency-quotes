@@ -6,6 +6,8 @@ using CurrencyQuotes.Domain.Quotes;
 using CurrencyQuotes.Infrastructure.AwesomeApi;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
+using Polly.Timeout;
 
 namespace CurrencyQuotes.UnitTests.Infrastructure.AwesomeApi;
 
@@ -62,6 +64,18 @@ public sealed class AwesomeApiQuoteProviderTests
     }
 
     [Fact]
+    public async Task GetLatestAsync_WhenRequestsTimeOut_RetriesAndThenFails()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, Sample) { Failure = new TimeoutRejectedException() };
+        await using var provider = CreateServices(handler);
+
+        await Assert.ThrowsAsync<TimeoutRejectedException>(() => provider.GetRequiredService<IQuoteProvider>()
+            .GetLatestAsync(["USD"], TestContext.Current.CancellationToken));
+
+        Assert.Equal(3, handler.Requests.Count);
+    }
+
+    [Fact]
     public async Task GetDailyAsync_WhenLaterItemsOmitTheCurrency_UsesTheRequestedOne()
     {
         var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ReadSample("daily.json"));
@@ -111,6 +125,8 @@ public sealed class AwesomeApiQuoteProviderTests
             })
             .Build();
         var services = new ServiceCollection().AddLogging().AddAwesomeApiQuoteProvider(configuration);
+        // Retries without waiting, so that no test depends on the clock.
+        services.ConfigureAll<HttpStandardResilienceOptions>(options => options.Retry.Delay = TimeSpan.Zero);
         services.ConfigureHttpClientDefaults(client => client.ConfigurePrimaryHttpMessageHandler(() => handler));
 
         return services.BuildServiceProvider();
@@ -123,11 +139,17 @@ public sealed class AwesomeApiQuoteProviderTests
     {
         public List<HttpRequestMessage> Requests { get; } = [];
 
+        public Exception? Failure { get; init; }
+
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
             Requests.Add(request);
+            if (Failure is not null)
+            {
+                return Task.FromException<HttpResponseMessage>(Failure);
+            }
 
             return Task.FromResult(new HttpResponseMessage(statusCode)
             {
