@@ -9,17 +9,30 @@ using StackExchange.Redis;
 
 namespace CurrencyQuotes.Infrastructure;
 
+/// <summary>Each process registers only the infrastructure it uses.</summary>
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddPostgres(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<DatabaseOptions>()
-            .Bind(configuration.GetSection(DatabaseOptions.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
+        services.RequireConnectionString(configuration, nameof(DatabaseOptions.Postgres), options => options.Postgres);
         services.AddSingleton(provider => NpgsqlDataSource.Create(GetDatabaseOptions(provider).Postgres));
+        services.AddDatabaseHealthCheck<PostgresHealthCheck>("postgres");
+
+        return services;
+    }
+
+    public static IServiceCollection AddMongo(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.RequireConnectionString(configuration, nameof(DatabaseOptions.Mongo), options => options.Mongo);
         services.AddSingleton<IMongoClient>(provider => new MongoClient(GetDatabaseOptions(provider).Mongo));
+        services.AddDatabaseHealthCheck<MongoHealthCheck>("mongo");
+
+        return services;
+    }
+
+    public static IServiceCollection AddRedis(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.RequireConnectionString(configuration, nameof(DatabaseOptions.Redis), options => options.Redis);
         services.AddSingleton<IConnectionMultiplexer>(provider =>
         {
             var redisConfiguration = ConfigurationOptions.Parse(GetDatabaseOptions(provider).Redis);
@@ -28,11 +41,22 @@ public static class DependencyInjection
 
             return ConnectionMultiplexer.Connect(redisConfiguration);
         });
-
-        services.AddDatabaseHealthChecks();
+        services.AddDatabaseHealthCheck<RedisHealthCheck>("redis");
 
         return services;
     }
+
+    private static void RequireConnectionString(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        string name,
+        Func<DatabaseOptions, string> connectionString) =>
+        services.AddOptions<DatabaseOptions>()
+            .Bind(configuration.GetSection(DatabaseOptions.SectionName))
+            .Validate(
+                options => !string.IsNullOrWhiteSpace(connectionString(options)),
+                $"{DatabaseOptions.SectionName}:{name} is required.")
+            .ValidateOnStart();
 
     private static DatabaseOptions GetDatabaseOptions(IServiceProvider provider) =>
         provider.GetRequiredService<IOptions<DatabaseOptions>>().Value;

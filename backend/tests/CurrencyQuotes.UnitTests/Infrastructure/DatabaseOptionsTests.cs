@@ -9,16 +9,10 @@ namespace CurrencyQuotes.UnitTests.Infrastructure;
 public sealed class DatabaseOptionsTests
 {
     [Fact]
-    public void AddInfrastructure_WhenConnectionStringIsMissing_FailsValidation()
+    public void AddRedis_WhenConnectionStringIsMissing_FailsValidation()
     {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:Postgres"] = "Host=localhost",
-                ["ConnectionStrings:Mongo"] = "mongodb://localhost",
-            })
-            .Build();
-        using var provider = new ServiceCollection().AddInfrastructure(configuration).BuildServiceProvider();
+        var configuration = new ConfigurationBuilder().Build();
+        using var provider = new ServiceCollection().AddRedis(configuration).BuildServiceProvider();
 
         var exception = Assert.Throws<OptionsValidationException>(
             () => provider.GetRequiredService<IOptions<DatabaseOptions>>().Value);

@@ -9,9 +9,8 @@ public static class DatabaseHealthChecks
 
     private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(3);
 
-    internal static void AddDatabaseHealthChecks(this IServiceCollection services) =>
+    internal static void AddDatabaseHealthCheck<THealthCheck>(this IServiceCollection services, string name)
+        where THealthCheck : class, IHealthCheck =>
         services.AddHealthChecks()
-            .AddCheck<PostgresHealthCheck>("postgres", HealthStatus.Unhealthy, [ReadinessTag], CheckTimeout)
-            .AddCheck<MongoHealthCheck>("mongo", HealthStatus.Unhealthy, [ReadinessTag], CheckTimeout)
-            .AddCheck<RedisHealthCheck>("redis", HealthStatus.Unhealthy, [ReadinessTag], CheckTimeout);
+            .AddCheck<THealthCheck>(name, HealthStatus.Unhealthy, [ReadinessTag], CheckTimeout);
 }
