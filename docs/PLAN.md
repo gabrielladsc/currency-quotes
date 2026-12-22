@@ -178,7 +178,7 @@ Compose maps them to .NET keys such as `QuoteCollection__IntervalSeconds`. Inval
 | Unit: Domain and Application | Collection use case (success, failure, unchanged quote), staleness, period selection, registration, login, favorites |
 | Unit: Infrastructure | AwesomeAPI mapping from recorded JSON: string numbers, seconds and milliseconds, omitted fields, 404, timeout |
 | Integration | Redis snapshot and pub/sub, MongoDB idempotency and queries, EF Core constraints, all endpoints, a hub client receiving a published snapshot |
-| Frontend | Snapshot store, reconnection and polling fallback, price formatting, card, chart mapping, auth forms, favorites rollback |
+| Frontend | Snapshot store, reconnection and polling fallback, price formatting, quote row, chart mapping, auth forms, favorites rollback |
 | Load | k6, run manually, not in CI |
 
 CI on GitHub Actions builds and tests the backend and frontend, and builds the images.
@@ -395,7 +395,7 @@ Phases 2 to 6 do not depend on this approval. Phases 7 and 8 do.
 1. `build(frontend): create Angular application`
 2. `feat(frontend): add design tokens and application shell`
 3. `feat(quotes): add latest quotes client and snapshot store`
-4. `feat(quotes): add quote card and price formatting`
+4. `feat(quotes): add quote row and price formatting`
 5. `feat(quotes): add quotes board with search and states`
 6. `feat(realtime): receive live updates with reconnection and polling fallback`
 7. `build(docker): serve frontend and proxy API with Nginx`
