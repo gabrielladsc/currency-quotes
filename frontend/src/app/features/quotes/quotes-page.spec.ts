@@ -72,6 +72,17 @@ describe('QuotesPage', () => {
     expect(text()).toContain('Nenhuma moeda encontrada.');
   });
 
+  it('explains how to choose favorites when there are none', async () => {
+    TestBed.inject(QuoteStore).apply(snapshot());
+    await fixture.whenStable();
+    const tabs: HTMLButtonElement[] = [...fixture.nativeElement.querySelectorAll('.tabs button')];
+
+    tabs[1].click();
+    await fixture.whenStable();
+
+    expect(text()).toContain('Você ainda não escolheu favoritas.');
+  });
+
   it('warns when the quotes are stale', async () => {
     TestBed.inject(QuoteStore).apply(snapshot(true));
     await fixture.whenStable();

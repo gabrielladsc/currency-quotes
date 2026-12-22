@@ -9,6 +9,22 @@
   <p class="updated inset">Última consulta às {{ lastCheck() }}</p>
   <div class="sheet">
     <div class="table-bar">
+      <div class="tabs" role="group" aria-label="Filtro">
+        <button
+          type="button"
+          [attr.aria-pressed]="!onlyFavorites()"
+          (click)="onlyFavorites.set(false)"
+        >
+          Todas
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="onlyFavorites()"
+          (click)="onlyFavorites.set(true)"
+        >
+          Favoritas
+        </button>
+      </div>
       <input
         #search
         class="search"
@@ -38,6 +54,8 @@
           />
         }
       </div>
+    } @else if (onlyFavorites() && favorites.codes().size === 0) {
+      <p class="empty">Você ainda não escolheu favoritas. Toque na estrela de uma moeda.</p>
     } @else {
       <p class="empty">Nenhuma moeda encontrada.</p>
     }
