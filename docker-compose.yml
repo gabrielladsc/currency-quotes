@@ -1,6 +1,12 @@
 # Full application stack. Every value has a development-only default; override them in an .env file.
 name: currency-quotes
 
+x-api-environment: &api-environment
+  ConnectionStrings__Postgres: Host=postgres;Database=${POSTGRES_DB:-currency_quotes};Username=${POSTGRES_USER:-currency_quotes_dev};Password=${POSTGRES_PASSWORD:-dev_only_password}
+  ConnectionStrings__Mongo: mongodb://mongo:27017
+  ConnectionStrings__Redis: redis:6379
+  Jwt__SigningKey: ${JWT_SIGNING_KEY:-development-only-signing-key-not-for-production}
+
 services:
   postgres:
     image: postgres:17
@@ -38,11 +44,9 @@ services:
       context: ./backend
       target: api
     command: ["--migrate"]
-    environment: &api-environment
-      ConnectionStrings__Postgres: Host=postgres;Database=${POSTGRES_DB:-currency_quotes};Username=${POSTGRES_USER:-currency_quotes_dev};Password=${POSTGRES_PASSWORD:-dev_only_password}
-      ConnectionStrings__Mongo: mongodb://mongo:27017
-      ConnectionStrings__Redis: redis:6379
-      Jwt__SigningKey: ${JWT_SIGNING_KEY:-development-only-signing-key-not-for-production}
+    environment:
+      <<: *api-environment
+      Seed__DemoUser: ${SEED_DEMO_USER:-true}
     depends_on:
       postgres:
         condition: service_healthy

@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<RegisterUserUseCase>();
         services.AddScoped<SignInUseCase>();
         services.AddScoped<FavoriteCurrenciesUseCase>();
+        services.AddScoped<SeedDemoUserUseCase>();
 
         return services;
     }
