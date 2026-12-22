@@ -48,7 +48,7 @@ Collection cycle: fetch all currencies, write history to MongoDB, replace the sn
 | Migration as a one-shot container using the API image | Schema changes run once, before any API instance starts |
 | Demo user created by an optional, idempotent seeder | A user inside an EF migration would also reach production. The seeder is controlled by configuration |
 | `PasswordHasher<T>` and JWT, without full ASP.NET Core Identity | Two tables and two endpoints do not justify the whole framework |
-| Built-in OpenAPI document with Scalar | Current .NET templates no longer include Swashbuckle |
+| Built-in OpenAPI document with Swagger UI | Chosen by the owner. Only the UI package is needed, since ASP.NET Core generates the document |
 | Chart.js used directly in one wrapper component | Small, and avoids a third-party Angular wrapper tied to an Angular version |
 | SCSS with CSS variables, no component library | Few screens. The approved prototype follows Material Design patterns and defines the tokens |
 
@@ -99,7 +99,7 @@ No expiration, because a stale quote with its time is better than an empty scree
 
 ## 5. API contract
 
-Base path `/api`. JSON in camelCase, UTC ISO 8601 instants. Documentation at `/scalar`, document at `/openapi/v1.json`.
+Base path `/api`. JSON in camelCase, UTC ISO 8601 instants. Documentation at `/swagger`, document at `/openapi/v1.json`.
 
 | Endpoint | Auth | Success | Errors |
 |---|---|---|---|
@@ -311,7 +311,7 @@ Phases 2 to 6 do not depend on this approval. Phases 7 and 8 do.
 
 **Acceptance:** build without warnings; tests pass; readiness reports all three databases; `docs-local/` is ignored; project references follow the dependency rules.
 
-**Verify:** start Compose with the development override, then open `http://localhost:5080/scalar` and `/health/ready`.
+**Verify:** start Compose with the development override, then open `http://localhost:5080/swagger` and `/health/ready`.
 
 ### Phase 3. Current quotes
 
@@ -330,7 +330,7 @@ Phases 2 to 6 do not depend on this approval. Phases 7 and 8 do.
 
 **Acceptance:** 12 quotes with correct decimals; `fetchedAt` advances each cycle; a provider failure keeps the last snapshot; an empty cache gives 503; the API has no reference to the AwesomeAPI client.
 
-**Verify:** call `GET /api/quotes` in Scalar twice, a minute apart. Disconnect from the internet: quotes remain, and turn stale after 3 minutes.
+**Verify:** call `GET /api/quotes` in Swagger twice, a minute apart. Disconnect from the internet: quotes remain, and turn stale after 3 minutes.
 
 ### Phase 4. History
 
@@ -348,7 +348,7 @@ Phases 2 to 6 do not depend on this approval. Phases 7 and 8 do.
 
 **Acceptance:** `30d` and `90d` return points shortly after a start with empty volumes; restarting the worker creates no duplicates; invalid period gives 400 and unknown currency 404.
 
-**Verify:** request the USD history for `30d` in Scalar, restart the worker, request again: same number of points.
+**Verify:** request the USD history for `30d` in Swagger, restart the worker, request again: same number of points.
 
 ### Phase 5. Real time
 
@@ -381,7 +381,7 @@ Phases 2 to 6 do not depend on this approval. Phases 7 and 8 do.
 
 **Acceptance:** duplicate email gives 409, including in simultaneous requests; login errors are identical for unknown email and wrong password; favorites are isolated per user; running the migrator twice is harmless.
 
-**Verify:** in Scalar, register, log in, set the token, then add and list favorites.
+**Verify:** in Swagger, register, log in, set the token, then add and list favorites.
 
 ### Phase 7. Frontend: live board
 
