@@ -1,0 +1,44 @@
+using CurrencyQuotes.Application.Quotes;
+using CurrencyQuotes.Domain.Currencies;
+using CurrencyQuotes.Domain.Quotes;
+using Microsoft.Extensions.Time.Testing;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+
+namespace CurrencyQuotes.UnitTests.Application;
+
+public sealed class CollectQuotesUseCaseTests
+{
+    private readonly IQuoteProvider _quoteProvider = Substitute.For<IQuoteProvider>();
+    private readonly IQuoteCache _quoteCache = Substitute.For<IQuoteCache>();
+    private readonly FakeTimeProvider _timeProvider = new(new DateTimeOffset(2026, 12, 22, 12, 0, 0, TimeSpan.Zero));
+
+    [Fact]
+    public async Task CollectAsync_RequestsEveryCurrencyOnceAndStoresTheSnapshot()
+    {
+        IReadOnlyList<Quote> quotes = [new("USD", 1, 1, 1, 1, 0, _timeProvider.GetUtcNow())];
+        _quoteProvider.GetLatestAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>()).Returns(quotes);
+
+        await CreateUseCase().CollectAsync(TestContext.Current.CancellationToken);
+
+        await _quoteProvider.Received(1).GetLatestAsync(
+            Arg.Is<IReadOnlyCollection<string>>(codes => codes!.Count == SupportedCurrencies.All.Count),
+            Arg.Any<CancellationToken>());
+        await _quoteCache.Received(1).SaveLatestAsync(
+            Arg.Is<QuoteSnapshot>(snapshot => snapshot!.FetchedAt == _timeProvider.GetUtcNow() && snapshot.Quotes == quotes),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task CollectAsync_WhenProviderFails_KeepsLastSnapshot()
+    {
+        _quoteProvider.GetLatestAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>()).ThrowsAsync(new HttpRequestException());
+
+        await Assert.ThrowsAsync<HttpRequestException>(
+            () => CreateUseCase().CollectAsync(TestContext.Current.CancellationToken));
+
+        await _quoteCache.DidNotReceive().SaveLatestAsync(Arg.Any<QuoteSnapshot>(), Arg.Any<CancellationToken>());
+    }
+
+    private CollectQuotesUseCase CreateUseCase() => new(_quoteProvider, _quoteCache, _timeProvider);
+}
