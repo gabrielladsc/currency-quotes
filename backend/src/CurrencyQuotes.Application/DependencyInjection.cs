@@ -1,4 +1,5 @@
 using CurrencyQuotes.Application.Authentication;
+using CurrencyQuotes.Application.Favorites;
 using CurrencyQuotes.Application.History;
 using CurrencyQuotes.Application.Quotes;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<RegisterUserUseCase>();
         services.AddScoped<SignInUseCase>();
+        services.AddScoped<FavoriteCurrenciesUseCase>();
 
         return services;
     }

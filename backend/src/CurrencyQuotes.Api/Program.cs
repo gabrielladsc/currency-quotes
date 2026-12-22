@@ -1,5 +1,6 @@
 using CurrencyQuotes.Api.Authentication;
 using CurrencyQuotes.Api.ErrorHandling;
+using CurrencyQuotes.Api.Favorites;
 using CurrencyQuotes.Api.HealthChecks;
 using CurrencyQuotes.Api.History;
 using CurrencyQuotes.Api.Migration;
@@ -46,5 +47,6 @@ app.MapQuoteEndpoints();
 app.MapHistoryEndpoints();
 app.MapQuotesHub();
 app.MapAuthEndpoints();
+app.MapFavoriteEndpoints();
 
 await app.RunAsync();
