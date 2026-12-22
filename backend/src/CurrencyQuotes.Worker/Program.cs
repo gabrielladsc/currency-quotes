@@ -17,6 +17,10 @@ builder.Services.AddOptions<QuoteCollectionOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 builder.Services.AddHostedService<QuoteCollectionWorker>();
+builder.Services.AddOptions<HistoryBackfillOptions>()
+    .Bind(builder.Configuration.GetSection(HistoryBackfillOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddHostedService<HistoryBackfillWorker>();
 
 var host = builder.Build();
