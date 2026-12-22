@@ -1,3 +1,4 @@
+using CurrencyQuotes.Application.Authentication;
 using CurrencyQuotes.Application.History;
 using CurrencyQuotes.Application.Quotes;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,14 @@ public static class DependencyInjection
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<GetLatestQuotesUseCase>();
         services.AddScoped<GetQuoteHistoryUseCase>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddUserAccounts(this IServiceCollection services)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<RegisterUserUseCase>();
 
         return services;
     }

@@ -42,6 +42,7 @@ services:
       ConnectionStrings__Postgres: Host=postgres;Database=${POSTGRES_DB:-currency_quotes};Username=${POSTGRES_USER:-currency_quotes_dev};Password=${POSTGRES_PASSWORD:-dev_only_password}
       ConnectionStrings__Mongo: mongodb://mongo:27017
       ConnectionStrings__Redis: redis:6379
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-development-only-signing-key-not-for-production}
     depends_on:
       postgres:
         condition: service_healthy

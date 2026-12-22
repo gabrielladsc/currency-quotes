@@ -1,3 +1,4 @@
+using CurrencyQuotes.Api.ErrorHandling;
 using CurrencyQuotes.Application.Quotes;
 using CurrencyQuotes.Domain.Currencies;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -27,10 +28,8 @@ public static class QuoteEndpoints
         var snapshot = await useCase.GetAsync(cancellationToken);
 
         return snapshot is null
-            ? TypedResults.Problem(
-                statusCode: StatusCodes.Status503ServiceUnavailable,
-                title: "Quotes are not available yet.",
-                extensions: new Dictionary<string, object?> { ["code"] = QuotesUnavailableCode })
+            ? ApiProblems.Create(
+                StatusCodes.Status503ServiceUnavailable, QuotesUnavailableCode, "Quotes are not available yet.")
             : TypedResults.Ok(snapshot);
     }
 }

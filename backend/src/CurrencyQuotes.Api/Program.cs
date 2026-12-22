@@ -1,3 +1,4 @@
+using CurrencyQuotes.Api.Authentication;
 using CurrencyQuotes.Api.ErrorHandling;
 using CurrencyQuotes.Api.HealthChecks;
 using CurrencyQuotes.Api.History;
@@ -6,6 +7,7 @@ using CurrencyQuotes.Api.Quotes;
 using CurrencyQuotes.Api.Realtime;
 using CurrencyQuotes.Application;
 using CurrencyQuotes.Infrastructure;
+using CurrencyQuotes.Infrastructure.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +18,8 @@ builder.Services
     .AddPostgres(builder.Configuration)
     .AddMongo(builder.Configuration)
     .AddRedis(builder.Configuration)
+    .AddSecurity(builder.Configuration)
+    .AddUserAccounts()
     .AddQuoteQueries();
 
 var app = builder.Build();
@@ -36,5 +40,6 @@ app.MapHealthEndpoints();
 app.MapQuoteEndpoints();
 app.MapHistoryEndpoints();
 app.MapQuotesHub();
+app.MapAuthEndpoints();
 
 await app.RunAsync();
