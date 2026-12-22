@@ -49,3 +49,7 @@ jobs:
           done > status-codes.txt
           grep --quiet --line-regexp 400 status-codes.txt
           grep --quiet --line-regexp 429 status-codes.txt
+          # Another letter case must not escape the limit.
+          curl --silent --output /dev/null --write-out '%{http_code}\n' \
+            --header 'Content-Type: application/json' --data '{}' http://localhost:8080/api/Auth/login \
+            | grep --quiet --line-regexp 429
