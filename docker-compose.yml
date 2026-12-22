@@ -81,7 +81,7 @@ services:
       context: ./backend
       target: worker
     # A fixed name makes Compose refuse a second instance: exactly one worker must run.
-    container_name: currency-quotes-worker
+    container_name: ${COMPOSE_PROJECT_NAME}-worker
     environment:
       ConnectionStrings__Mongo: mongodb://mongo:27017
       Mongo__Database: ${MONGO_DATABASE:-currency_quotes}
