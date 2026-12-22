@@ -38,6 +38,21 @@ describe('FavoritesStore', () => {
     expect(store.codes().size).toBe(0);
   });
 
+  it('says so when the favorites cannot be loaded', () => {
+    TestBed.inject(SessionStore).start({
+      accessToken: 'token',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      user: { name: 'Ana', email: 'ana@example.com' },
+    });
+    TestBed.tick();
+
+    http.expectOne('/api/me/favorites').flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(TestBed.inject(Notifier).current()?.text).toBe(
+      'Não foi possível carregar as favoritas.',
+    );
+  });
+
   it('asks a visitor to sign in without calling the server', () => {
     store.toggle('USD');
 

@@ -22,7 +22,10 @@ export class FavoritesStore {
         switchMap((user) =>
           user
             ? this.api.get().pipe(
-                catchError(() => of<string[]>([])),
+                catchError(() => {
+                  this.notifier.show({ text: 'Não foi possível carregar as favoritas.' });
+                  return of<string[]>([]);
+                }),
                 startWith<string[]>([]),
               )
             : of<string[]>([]),
