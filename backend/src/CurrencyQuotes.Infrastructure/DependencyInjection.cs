@@ -51,7 +51,10 @@ public static class DependencyInjection
             return ConnectionMultiplexer.Connect(redisConfiguration);
         });
         services.AddSingleton<IQuoteCache, RedisQuoteCache>();
-        services.AddSingleton<IQuoteUpdatePublisher, RedisQuoteUpdates>();
+        services.AddLogging();
+        services.AddSingleton<RedisQuoteUpdates>();
+        services.AddSingleton<IQuoteUpdatePublisher>(provider => provider.GetRequiredService<RedisQuoteUpdates>());
+        services.AddSingleton<IQuoteUpdateSubscriber>(provider => provider.GetRequiredService<RedisQuoteUpdates>());
         services.AddDatabaseHealthCheck<RedisHealthCheck>("redis");
 
         return services;

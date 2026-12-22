@@ -9,6 +9,7 @@ public static class RealtimeExtensions
     public static IServiceCollection AddQuoteRealtime(this IServiceCollection services)
     {
         services.AddSignalR();
+        services.AddHostedService<QuoteUpdateRelay>();
 
         return services;
     }
