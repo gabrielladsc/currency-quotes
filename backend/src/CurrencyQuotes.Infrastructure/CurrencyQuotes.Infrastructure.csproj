@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\CurrencyQuotes.Application\CurrencyQuotes.Application.csproj" />
+  </ItemGroup>
+
+</Project>

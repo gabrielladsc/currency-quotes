@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CurrencyQuotes.Domain/CurrencyQuotes.Domain.csproj" />
+    <Project Path="src/CurrencyQuotes.Application/CurrencyQuotes.Application.csproj" />
+    <Project Path="src/CurrencyQuotes.Infrastructure/CurrencyQuotes.Infrastructure.csproj" />
+    <Project Path="src/CurrencyQuotes.Api/CurrencyQuotes.Api.csproj" />
+    <Project Path="src/CurrencyQuotes.Worker/CurrencyQuotes.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CurrencyQuotes.UnitTests/CurrencyQuotes.UnitTests.csproj" />
+    <Project Path="tests/CurrencyQuotes.IntegrationTests/CurrencyQuotes.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

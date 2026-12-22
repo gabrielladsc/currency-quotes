@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\CurrencyQuotes.Application\CurrencyQuotes.Application.csproj" />
+    <ProjectReference Include="..\CurrencyQuotes.Infrastructure\CurrencyQuotes.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
