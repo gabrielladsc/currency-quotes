@@ -7,5 +7,5 @@ namespace CurrencyQuotes.Infrastructure.Persistence;
 internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
     public AppDbContext CreateDbContext(string[] args) =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql("Host=localhost").Options);
+        new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql().Options);
 }
