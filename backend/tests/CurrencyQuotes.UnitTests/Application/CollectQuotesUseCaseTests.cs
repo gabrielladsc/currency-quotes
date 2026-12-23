@@ -73,5 +73,22 @@ public sealed class CollectQuotesUseCaseTests
         });
     }
 
+    [Fact]
+    public async Task CollectAsync_WhenACurrencyIsLeftOut_KeepsItsLastQuoteWithoutRecordingItAgain()
+    {
+        var earlier = _timeProvider.GetUtcNow().AddMinutes(-1);
+        _quoteCache.GetLatestAsync(Arg.Any<CancellationToken>()).Returns(
+            new QuoteSnapshot(earlier, [new("USD", 1, 1, 1, 1, 0, earlier), new("EUR", 2, 2, 2, 2, 0, earlier)]));
+        IReadOnlyList<Quote> quotes = [new("USD", 3, 3, 3, 3, 0, _timeProvider.GetUtcNow())];
+        _quoteProvider.GetLatestAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>()).Returns(quotes);
+
+        await CreateUseCase().CollectAsync(TestContext.Current.CancellationToken);
+
+        await _quoteCache.Received(1).SaveLatestAsync(
+            Arg.Is<QuoteSnapshot>(snapshot => snapshot!.Quotes.Select(quote => quote.Bid).SequenceEqual(new[] { 3m, 2m })),
+            Arg.Any<CancellationToken>());
+        await _historyRepository.Received(1).AddIntradayAsync(quotes, Arg.Any<CancellationToken>());
+    }
+
     private CollectQuotesUseCase CreateUseCase() => new(_quoteProvider, _historyRepository, _quoteCache, _updatePublisher, _timeProvider);
 }
