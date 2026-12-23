@@ -50,7 +50,7 @@ Collection cycle: fetch all currencies, write history to MongoDB, replace the sn
 | `PasswordHasher<T>` and JWT, without full ASP.NET Core Identity | Two tables and two endpoints do not justify the whole framework |
 | Built-in OpenAPI document with Swagger UI | Chosen by the owner. Only the UI package is needed, since ASP.NET Core generates the document |
 | Chart.js used directly in one wrapper component | Small, and avoids a third-party Angular wrapper tied to an Angular version |
-| SCSS with CSS variables, no component library | Few screens. The approved prototype follows Material Design patterns and defines the tokens |
+| Plain CSS with CSS variables, no component library | Few screens. The approved prototype follows Material Design patterns and defines the tokens |
 
 ### Corrections to the earlier plan
 
@@ -203,7 +203,6 @@ CI on GitHub Actions builds and tests the backend and frontend, and builds the i
 - `docker-compose.yml` is the full stack, so `docker compose up --build` is all the evaluator runs.
 - `docker-compose.dev.yml` is an override that only publishes database ports on `127.0.0.1`. For local development: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres mongo redis`.
 - The ASP.NET Core runtime image has no `curl`; install it for the healthcheck. Containers run as a non-root user.
-- **Existing file:** today's `docker-compose.yml` has only databases, with Portuguese comments and names. Phase 2 replaces it. Its `cotacoes-dev` containers are running and hold ports 5432, 27017 and 6379: stop them first with `docker compose -p cotacoes-dev down`. Do not remove their volumes without asking the owner.
 
 ## 11. Risks
 

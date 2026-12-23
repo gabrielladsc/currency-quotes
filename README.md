@@ -77,7 +77,7 @@ backend/
 frontend/src/app/
   core/       clientes da API, tempo real, autenticação
   features/   cotações, histórico, acesso
-  shared/     componentes de apresentação, pipes, modelos
+  shared/     componentes de apresentação, diretivas, formatação, modelos
 load-tests/   script k6
 docs/         plano técnico e resultados do teste de carga
 ```
@@ -134,7 +134,7 @@ npx -y npm@11.21.3 ci
 npm test -- --watch=false
 ```
 
-O GitHub Actions roda os dois e constrói as imagens a cada envio.
+O GitHub Actions roda os dois, confere a formatação e constrói as imagens a cada envio.
 
 ### Teste de carga
 
