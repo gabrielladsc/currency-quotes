@@ -17,6 +17,7 @@ jobs:
           dotnet-version: 10.0.x
       # Integration tests start their databases with Testcontainers, using the runner's Docker.
       - run: dotnet test backend/CurrencyQuotes.slnx --configuration Release
+      - run: dotnet format backend/CurrencyQuotes.slnx --verify-no-changes
 
   frontend:
     runs-on: ubuntu-latest
@@ -31,6 +32,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --no-fund --no-audit
+      - run: npx prettier --check "src/**/*.{ts,html,css}"
       - run: npm test -- --watch=false
       - run: npm run build
 
