@@ -101,6 +101,16 @@ public sealed class AwesomeApiQuoteProviderTests
         Assert.Equal("http://proxy.test/awesome/json/last/USD-BRL", Assert.Single(handler.Requests).RequestUri?.AbsoluteUri);
     }
 
+    [Theory]
+    [InlineData("""{"USDBRL":{"bid":"5,66","timestamp":"1797945898"}}""")]
+    [InlineData("""{"USDBRL":{"bid":"5.66","ask":"5.67","high":"5.68","low":"5.64","pctChange":"0.4","timestamp":"today"}}""")]
+    public async Task GetLatestAsync_WhenAFieldIsUnreadable_Fails(string body)
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, body);
+
+        await Assert.ThrowsAsync<FormatException>(() => GetLatestAsync(handler, ["USD"]));
+    }
+
     private static async Task<IReadOnlyList<Quote>> GetLatestAsync(
         FakeHttpMessageHandler handler,
         string[] currencyCodes,
