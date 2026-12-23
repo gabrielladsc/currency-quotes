@@ -16,6 +16,13 @@ describe('SessionStore', () => {
     expect(TestBed.inject(SessionStore).user()?.name).toBe('Ana');
   });
 
+  it('starts signed out when what is stored cannot be read', () => {
+    sessionStorage.setItem('currency-quotes.session', '{broken');
+
+    expect(TestBed.inject(SessionStore).user()).toBeNull();
+    expect(sessionStorage.getItem('currency-quotes.session')).toBeNull();
+  });
+
   it('ends an outdated session and remembers that it expired', () => {
     const store = TestBed.inject(SessionStore);
     store.start(session(-1));

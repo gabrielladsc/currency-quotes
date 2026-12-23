@@ -17,11 +17,8 @@ export class SessionStore {
   readonly hasExpired = this.expired.asReadonly();
 
   constructor() {
-    const stored = sessionStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      this.session.set(JSON.parse(stored) as Session);
-      this.accessToken();
-    }
+    this.session.set(readStoredSession());
+    this.accessToken();
   }
 
   /** The token to send, or null when signed out. An outdated session is ended here. */
@@ -50,5 +47,15 @@ export class SessionStore {
   expire(): void {
     this.end();
     this.expired.set(true);
+  }
+}
+
+// Storage can hold something else than what was written, and that must not stop the application.
+function readStoredSession(): Session | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null') as Session | null;
+  } catch {
+    sessionStorage.removeItem(STORAGE_KEY);
+    return null;
   }
 }
