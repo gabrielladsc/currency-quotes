@@ -8,17 +8,17 @@ export const routes: Routes = [
   {
     path: 'moedas/:code',
     // Loaded on demand, together with the chart library.
-    loadComponent: () => import('./features/history/history-page').then((m) => m.HistoryPage),
+    loadComponent: () => import('./features/history/history-page').then((page) => page.HistoryPage),
   },
   {
     path: 'entrar',
     canActivate: [guestGuard],
-    loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
+    loadComponent: () => import('./features/auth/login-page').then((page) => page.LoginPage),
   },
   {
     path: 'cadastro',
     canActivate: [guestGuard],
-    loadComponent: () => import('./features/auth/register-page').then((m) => m.RegisterPage),
+    loadComponent: () => import('./features/auth/register-page').then((page) => page.RegisterPage),
   },
   { path: '**', component: NotFoundPage },
 ];

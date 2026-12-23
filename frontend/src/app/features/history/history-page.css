@@ -68,17 +68,6 @@ h1 {
   margin: 16px;
 }
 
-.skeleton {
-  background: var(--divider);
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.4;
-  }
-}
-
 .figures {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

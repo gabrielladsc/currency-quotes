@@ -6,12 +6,20 @@ const preciseTimeFormat = new Intl.DateTimeFormat('pt-BR', {
 });
 const dayFormat = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });
 
+export function formatTime(instant: string): string {
+  return timeFormat.format(new Date(instant));
+}
+
+export function formatDay(instant: string): string {
+  return dayFormat.format(new Date(instant));
+}
+
 /** `HH:mm`, preceded by `dd/MM` when the quote is not from today. */
 export function formatQuoteTime(instant: string, now = new Date()): string {
-  const date = new Date(instant);
-  const time = timeFormat.format(date);
+  const time = formatTime(instant);
+  const isToday = new Date(instant).toDateString() === now.toDateString();
 
-  return date.toDateString() === now.toDateString() ? time : `${dayFormat.format(date)} ${time}`;
+  return isToday ? time : `${formatDay(instant)} ${time}`;
 }
 
 export function formatPreciseTime(instant: string): string {

@@ -100,6 +100,17 @@ input {
   text-transform: uppercase;
 }
 
+.skeleton {
+  background: var(--divider);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
 .quote-grid {
   display: grid;
   grid-template-columns: 40px minmax(170px, 2fr) repeat(5, minmax(84px, 1fr)) 64px;

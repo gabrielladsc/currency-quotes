@@ -1,3 +1,4 @@
+import { formatDay, formatTime } from '../../shared/formatting/time';
 import { HistoryPeriod, HistoryPoint } from '../../shared/models/history';
 
 export interface PeriodSummary {
@@ -16,11 +17,8 @@ export function summarizeHistory(points: HistoryPoint[]): PeriodSummary {
   };
 }
 
-const timeFormat = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
-const dayFormat = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });
-
 /** Intraday points are told apart by time, daily ones by date. */
 export function labelPoints(points: HistoryPoint[], period: HistoryPeriod): string[] {
-  const format = period === '24h' ? timeFormat : dayFormat;
-  return points.map((point) => format.format(new Date(point.quotedAt)));
+  const format = period === '24h' ? formatTime : formatDay;
+  return points.map((point) => format(point.quotedAt));
 }

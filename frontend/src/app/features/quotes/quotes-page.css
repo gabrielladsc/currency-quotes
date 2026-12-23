@@ -62,17 +62,9 @@
   border-bottom: 1px solid var(--divider);
 }
 
-.skeleton {
+.skeleton-row .skeleton {
   height: 14px;
   margin: 0 16px;
-  background: var(--divider);
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.4;
-  }
 }
 
 @media (max-width: 759px) {
