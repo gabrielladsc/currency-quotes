@@ -30,7 +30,7 @@ flowchart LR
   API -- "users, favorites" --> POSTGRES
 ```
 
-Collection cycle: fetch all currencies, write history to MongoDB, replace the snapshot in Redis, publish it. Each API instance receives the message and sends it to the clients connected to itself. On failure the cycle logs and leaves the last snapshot untouched.
+Collection cycle: fetch all currencies, write history to MongoDB, replace the snapshot in Redis, publish it. Each API instance receives the message and sends it to the clients connected to itself. On failure the cycle logs and leaves the last snapshot untouched. A currency missing from an answer keeps its previous quote in the snapshot, with its original time.
 
 ## 2. Decisions
 
