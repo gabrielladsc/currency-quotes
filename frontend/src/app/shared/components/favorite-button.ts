@@ -6,11 +6,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     <button
       type="button"
       [attr.aria-pressed]="isFavorite()"
-      [attr.aria-label]="
-        isFavorite()
-          ? 'Remover ' + currencyCode() + ' das favoritas'
-          : 'Adicionar ' + currencyCode() + ' às favoritas'
-      "
+      [attr.aria-label]="'Favoritar ' + currencyCode()"
       (click)="toggled.emit()"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
